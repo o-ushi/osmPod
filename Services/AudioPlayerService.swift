@@ -127,6 +127,8 @@ final class AudioPlayerService {
     /// 割り込み開始時点で再生していたか（手動停止後の誤った自動再開を防ぐ）。
     /// `NowPlayingSyncCoordinator` から参照するため internal。
     @ObservationIgnored nonisolated(unsafe) var wasPlayingAtInterruption = false
+    /// 直近の割り込み（再生開始のきっかけを調べる記録用）。
+    @ObservationIgnored private var lastInterruption: (date: Date, summary: String)?
     /// 再生完了直後に scene/lifecycle 復帰で誤って再開しないためのフラグ。
     /// `NowPlayingSyncCoordinator` から参照するため internal。
     @ObservationIgnored var didReachPlaybackEnd = false
@@ -223,30 +225,70 @@ final class AudioPlayerService {
         }
     }
 
+    /// - Parameter trigger: 何が再生を始めたか（`PlaybackStartLog` に残す）。
     func play(
         episode: Episode,
         context: ModelContext,
-        queueContext: PlaybackQueueContext = .none
+        queueContext: PlaybackQueueContext = .none,
+        trigger: String
     ) {
         modelContext = context
 
         if currentEpisode?.persistentModelID == episode.persistentModelID {
             if player == nil {
-                beginPlayback(episode: episode, context: context, queueContext: queueContext)
+                beginPlayback(episode: episode, context: context, queueContext: queueContext, trigger: trigger)
             } else {
-                togglePlayPause()
+                togglePlayPause(trigger: trigger)
             }
             return
         }
 
-        beginPlayback(episode: episode, context: context, queueContext: queueContext)
+        beginPlayback(episode: episode, context: context, queueContext: queueContext, trigger: trigger)
     }
 
+    /// 再生の開始・停止のきっかけを、アプリを終了しても消えない記録に残す。状態を変える前に呼ぶ。
+    private func recordPlaybackTrigger(_ event: String, trigger: String, extra: String = "") {
+        guard AppSettings.developerModeEnabled else { return }
+        let appState: String
+        switch UIApplication.shared.applicationState {
+        case .active: appState = "active"
+        case .inactive: appState = "inactive"
+        case .background: appState = "background"
+        @unknown default: appState = "unknown"
+        }
+        // 機器名には個人名が入ることがあるため、種類だけを残す。
+        let route = AVAudioSession.sharedInstance().currentRoute.outputs
+            .map(\.portType.rawValue).joined(separator: "+")
+        let position = isInBackground ? inMemoryPlaybackPosition : currentTime
+        var line = "event=\(event) trigger=\(trigger) wasPlaying=\(isPlaying) app=\(appState)"
+        // パスコード設定時、ロックの少しあとに true になる。
+        line += " deviceLocked=\(!UIApplication.shared.isProtectedDataAvailable)"
+        line += " route=\(route.isEmpty ? "none" : route)"
+        line += " episodeID=\(currentEpisode.map { String($0.audioURL.suffix(10)) } ?? "nil")"
+        line += " position=\(Int(position.isFinite ? position : 0))"
+        if let lastInterruption {
+            let ago = Int(Date().timeIntervalSince(lastInterruption.date))
+            line += " lastInterruption=[\(lastInterruption.summary)] \(ago)s ago"
+        } else {
+            line += " lastInterruption=none"
+        }
+        if !extra.isEmpty { line += " \(extra)" }
+        PlaybackStartLog.append(line)
+    }
+
+    /// - Parameter autoPlay: false なら読み込むだけで、一時停止のまま待つ（オーディオセッションも取らない）。
     private func beginPlayback(
         episode: Episode,
         context: ModelContext,
-        queueContext: PlaybackQueueContext
+        queueContext: PlaybackQueueContext,
+        trigger: String,
+        autoPlay: Bool = true
     ) {
+        recordPlaybackTrigger(
+            autoPlay ? "start" : "loadPaused",
+            trigger: trigger,
+            extra: "newEpisodeID=\(episode.audioURL.suffix(10))"
+        )
         modelContext = context
 
         // アプリ強制終了後も再開できるよう、再生開始時点の audioURL を記録する。
@@ -264,10 +306,15 @@ final class AudioPlayerService {
         resetStallTracking()
         requiredBitrate = nil
         playbackNotice = nil
-        episode.clearNewIndicator()
+        if autoPlay { episode.clearNewIndicator() }
         if !isInBackground { try? context.save() }
 
         guard let url = resolvePlaybackURL(for: episode) else { return }
+
+        guard autoPlay else {
+            preparePausedPlayer(url: url, episode: episode, generation: generation)
+            return
+        }
 
         let isBookmarkedLocal = episode.audioURL.hasPrefix("localfile://")
             || episode.audioURL.hasPrefix("localfolder://")
@@ -306,25 +353,26 @@ final class AudioPlayerService {
         }
     }
 
-    func togglePlayPause() {
+    func togglePlayPause(trigger: String) {
         if player == nil, let episode = currentEpisode, let context = modelContext {
-            beginPlayback(episode: episode, context: context, queueContext: queueContext)
+            beginPlayback(episode: episode, context: context, queueContext: queueContext, trigger: trigger)
             return
         }
         if isPlaying {
-            pausePlayback(trigger: "button")
+            pausePlayback(trigger: trigger)
         } else {
-            resumePlayback(trigger: "button")
+            resumePlayback(trigger: trigger)
         }
     }
 
     /// `NowPlayingSyncCoordinator` のリモートコマンドハンドラから呼ぶため internal。
     func resumePlayback(trigger: String) {
         if player == nil, let episode = currentEpisode, let context = modelContext {
-            beginPlayback(episode: episode, context: context, queueContext: queueContext)
+            beginPlayback(episode: episode, context: context, queueContext: queueContext, trigger: trigger)
             return
         }
         guard let player, !isPlaying else { return }
+        recordPlaybackTrigger("resume", trigger: trigger)
         nowPlayingSync.logNowPlayingEvent("resumePlayback", trigger: trigger, extra: "phase=enter")
         resetStallTracking()
         playbackNotice = nil
@@ -375,6 +423,7 @@ final class AudioPlayerService {
     /// `NowPlayingSyncCoordinator` のリモートコマンドハンドラから呼ぶため internal。
     func pausePlayback(trigger: String) {
         guard let player, isPlaying else { return }
+        recordPlaybackTrigger("pause", trigger: trigger)
         nowPlayingSync.logNowPlayingEvent("pausePlayback", trigger: trigger, extra: "phase=enter")
         stopNetworkRecoveryMonitor()
         let pausedAt = player.currentTime().seconds
@@ -431,21 +480,30 @@ final class AudioPlayerService {
 
     /// 現在のエピソードを「再生済み」にせず、次のエピソードへ手動で進む。
     /// 自然終了時の `enqueueNextEpisode` と同じ優先順位（ランダム → 同じ番組の隣 → 設定の自動再生）で次を選ぶ。
-    func skipToNextEpisode() {
+    /// 停止中に押したときは切り替えるだけで、再生は始めない（誤タップで音が鳴るのを防ぐ）。
+    func skipToNextEpisode(trigger: String) {
         guard let current = currentEpisode, let context = modelContext else { return }
+        // クラウドファイルの準備中は、まだ鳴っていなくても再生するつもりの状態。
+        let autoPlay = isPlaying || cloudFilePreparation.isActive
 
         if isRandomModeEnabled {
             if let next = randomModeNextEpisode(after: current) {
-                play(episode: next, context: context, queueContext: .none)
+                beginPlayback(episode: next, context: context, queueContext: .none, trigger: trigger, autoPlay: autoPlay)
             }
             return
         }
         if let next = nextEpisodeToAutoPlay(after: current) {
-            play(episode: next, context: context, queueContext: .show(current.show.persistentModelID))
+            beginPlayback(
+                episode: next,
+                context: context,
+                queueContext: .show(current.show.persistentModelID),
+                trigger: trigger,
+                autoPlay: autoPlay
+            )
             return
         }
         if let next = globalAutoPlayNextEpisode(after: current) {
-            play(episode: next, context: context, queueContext: .none)
+            beginPlayback(episode: next, context: context, queueContext: .none, trigger: trigger, autoPlay: autoPlay)
         }
     }
 
@@ -821,7 +879,7 @@ final class AudioPlayerService {
                 let isBookmarkedLocal = episode.audioURL.hasPrefix("localfile://")
                     || episode.audioURL.hasPrefix("localfolder://")
                 if self.player == nil && isBookmarkedLocal {
-                    self.beginPlayback(episode: episode, context: context, queueContext: self.queueContext)
+                    self.beginPlayback(episode: episode, context: context, queueContext: self.queueContext, trigger: "networkRecovery")
                     return
                 }
                 guard self.isPlaying, itemFailed else { return }
@@ -1263,6 +1321,7 @@ final class AudioPlayerService {
         guard let finishedEpisode = currentEpisode else { return }
 
         if isRepeatEnabled {
+            recordPlaybackTrigger("start", trigger: "repeat")
             let t = CMTime(seconds: 0, preferredTimescale: 600)
             player?.seek(to: t, toleranceBefore: .zero, toleranceAfter: .zero)
             currentTime = 0
@@ -1688,7 +1747,7 @@ final class AudioPlayerService {
         if isRandomModeEnabled {
             if let nextEpisode = randomModeNextEpisode(after: finishedEpisode) {
                 guard let ctx = modelContext else { return }
-                play(episode: nextEpisode, context: ctx, queueContext: .none)
+                play(episode: nextEpisode, context: ctx, queueContext: .none, trigger: "autoNext")
                 return
             }
             queueContext = .none
@@ -1696,13 +1755,13 @@ final class AudioPlayerService {
         }
         if let nextEpisode = nextEpisodeToAutoPlay(after: finishedEpisode) {
             guard let ctx = modelContext else { return }
-            play(episode: nextEpisode, context: ctx, queueContext: .show(finishedEpisode.show.persistentModelID))
+            play(episode: nextEpisode, context: ctx, queueContext: .show(finishedEpisode.show.persistentModelID), trigger: "autoNext")
             return
         }
         // 番組に次が無いときだけ、設定「別のエピソードを自動再生する」に任せる（オフなら nil で停止）。
         if let nextEpisode = globalAutoPlayNextEpisode(after: finishedEpisode) {
             guard let ctx = modelContext else { return }
-            play(episode: nextEpisode, context: ctx, queueContext: .none)
+            play(episode: nextEpisode, context: ctx, queueContext: .none, trigger: "autoNext")
             return
         }
         queueContext = .none
@@ -1888,12 +1947,21 @@ final class AudioPlayerService {
             // 割り込み開始前に再生していたかを記録（手動停止後の誤った自動再開を防ぐ）
             wasPlayingAtInterruption = isPlaying && player != nil
             nowPlayingSync.logNowPlayingEvent("interruption", trigger: "system", extra: "phase=began reason=\(reasonRaw ?? 0) wasPlaying=\(wasPlayingAtInterruption)")
+            recordPlaybackTrigger("interruptionBegan", trigger: "system", extra: "reason=\(reasonRaw ?? 0)")
+            lastInterruption = (.now, "began reason=\(reasonRaw ?? 0) wasPlaying=\(wasPlayingAtInterruption)")
             pauseDueToExternalAudio()
         case .ended:
             let options = optionRaw.map { AVAudioSession.InterruptionOptions(rawValue: $0) } ?? []
             let shouldResume = options.contains(.shouldResume)
             nowPlayingSync.logNowPlayingEvent("interruption", trigger: "system", extra: "phase=ended shouldResume=\(shouldResume) wasPlaying=\(wasPlayingAtInterruption)")
-            if wasPlayingAtInterruption && shouldResume {
+            let willResume = wasPlayingAtInterruption && shouldResume
+            recordPlaybackTrigger(
+                willResume ? "resume" : "interruptionEnded",
+                trigger: "interruptionEnded",
+                extra: "shouldResume=\(shouldResume)"
+            )
+            lastInterruption = (.now, "ended shouldResume=\(shouldResume) wasPlaying=\(wasPlayingAtInterruption)")
+            if willResume {
                 preparePlaybackAudioSession()
                 playCurrentItem()
                 isPlaying = true
@@ -1956,6 +2024,12 @@ final class AudioPlayerService {
             return
         }
 
+        preparePausedPlayer(url: url, episode: episode, generation: generation)
+    }
+
+    /// `currentEpisode` を一時停止のまま再生できる状態にする（前回の復元と、停止中の「次へ」で共通）。
+    private func preparePausedPlayer(url: URL, episode: Episode, generation: Int) {
+        syncPlaybackChrome(liveTime: currentTime)
         let isBookmarkedLocal = episode.audioURL.hasPrefix("localfile://")
             || episode.audioURL.hasPrefix("localfolder://")
 
@@ -1964,7 +2038,7 @@ final class AudioPlayerService {
                 guard let self else { return }
                 try? await BookmarkedFilePlaybackPreparer.ensurePlayable(at: url)
                 guard self.playbackGeneration == generation, self.currentEpisode?.persistentModelID == episode.persistentModelID else { return }
-                self.installRestoredPlayer(
+                self.installPausedPlayer(
                     url: url,
                     episode: episode,
                     isBookmarkedLocal: true,
@@ -1974,7 +2048,7 @@ final class AudioPlayerService {
             return
         }
 
-        installRestoredPlayer(
+        installPausedPlayer(
             url: url,
             episode: episode,
             isBookmarkedLocal: false,
@@ -2015,7 +2089,7 @@ final class AudioPlayerService {
         }
     }
 
-    private func installRestoredPlayer(
+    private func installPausedPlayer(
         url: URL,
         episode: Episode,
         isBookmarkedLocal: Bool,
@@ -2033,7 +2107,7 @@ final class AudioPlayerService {
         nowPlayingSync.syncRemoteCommandsAvailability()
         nowPlayingSync.refreshNowPlayingArtwork(for: episode)
 
-        bgLog.info("✅ restored last episode: \(episode.title, privacy: .public) at \(episode.playbackPosition)s")
+        bgLog.info("✅ loaded paused episode: \(episode.title, privacy: .public) at \(episode.playbackPosition)s")
     }
 
 }

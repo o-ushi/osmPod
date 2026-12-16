@@ -184,7 +184,7 @@ struct PlayerView: View {
 
                     Button {
                         HapticManager.shared.provideFeedback()
-                        audioPlayer.togglePlayPause()
+                        audioPlayer.togglePlayPause(trigger: "playerButton")
                     } label: {
                         Group {
                             if audioPlayer.cloudFilePreparation.isActive {
@@ -209,7 +209,7 @@ struct PlayerView: View {
 
                     Button {
                         HapticManager.shared.provideFeedback()
-                        audioPlayer.skipToNextEpisode()
+                        audioPlayer.skipToNextEpisode(trigger: "playerSkipButton")
                     } label: {
                         Image(systemName: "forward.end.fill")
                             .font(.title2)
@@ -395,7 +395,7 @@ struct MiniPlayerView: View {
 
             Button {
                 HapticManager.shared.provideFeedback()
-                audioPlayer.togglePlayPause()
+                audioPlayer.togglePlayPause(trigger: "miniPlayerButton")
             } label: {
                 Group {
                     if audioPlayer.cloudFilePreparation.isActive {

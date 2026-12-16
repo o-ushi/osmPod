@@ -317,7 +317,7 @@ struct MainView: View {
             HStack(spacing: 10) {
                 Button {
                     HapticManager.shared.provideFeedback()
-                    audioPlayer.skipToNextEpisode()
+                    audioPlayer.skipToNextEpisode(trigger: "headerSkipButton")
                 } label: {
                     Image(systemName: "forward.end.fill")
                         .font(.body.weight(.semibold))
@@ -483,7 +483,7 @@ struct MainView: View {
     private func searchResultRow(for episode: Episode) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             EpisodeRowView(episode: episode) {
-                audioPlayer.play(episode: episode, context: modelContext)
+                audioPlayer.play(episode: episode, context: modelContext, trigger: "searchRow")
             }
             Text(episode.show.title)
                 .font(.caption2)

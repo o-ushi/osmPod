@@ -187,7 +187,8 @@ private struct ExpandedEpisodeListSection: View {
                         audioPlayer.play(
                             episode: episode,
                             context: modelContext,
-                            queueContext: queueContext
+                            queueContext: queueContext,
+                            trigger: "libraryRow"
                         )
                     }
                     .padding(.horizontal, 16)
