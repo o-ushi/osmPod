@@ -375,7 +375,7 @@ enum LibraryImportExportService {
             "skipPlayedEpisodes", "hidePlayedEpisodes", "folderExpansionStates", "folderExpandedShows",
             "autoPlayEnabled", "autoPlayOrder", "autoPlayExcludedShowFeedURLs",
             "randomModeEnabled", "lastPlayingEpisodeAudioURL",
-            "cloudSyncEnabled", "lastCloudSyncDate", "developerModeEnabled",
+            "cloudSyncEnabled", "lastCloudSyncDate", "developerModeEnabled", "playbackStartLog",
             ThirdPartyDataConsent.storageKey
         ].forEach { ud.removeObject(forKey: $0) }
 

@@ -338,9 +338,9 @@ enum PrivacyText {
     static func logContents(_ l: AppLanguage) -> String {
         text(
             l,
-            "直近6時間のosmPodプロセス内ログをテキスト化します。日時、ログ分類、再生・通信・File Provider準備の状態やエラー、番組・エピソードのURLまたは名称がログ文に含まれる場合があります。共有先は次の画面で選びます。",
-            "A text file is created from osmPod process logs for the last 6 hours. It includes timestamps, log categories, playback/network/File Provider preparation status and errors, and may include show or episode URLs or names in log messages. You choose the recipient on the next screen.",
-            "Tệp văn bản được tạo từ nhật ký tiến trình osmPod trong 6 giờ gần nhất. Tệp gồm thời gian, loại nhật ký, trạng thái/lỗi phát, mạng, chuẩn bị File Provider và có thể có URL hoặc tên chương trình/tập. Bạn chọn nơi nhận ở màn hình tiếp theo."
+            "直近6時間のosmPodプロセス内ログをテキスト化します。日時、ログ分類、再生・通信・File Provider準備の状態やエラー、番組・エピソードのURLまたは名称がログ文に含まれる場合があります。開発者モードがオンの間に端末内へ保存した、再生の開始・停止の記録（直近200件。きっかけ、画面ロックの状態、音声の出力先の種類）も含みます。共有先は次の画面で選びます。",
+            "A text file is created from osmPod process logs for the last 6 hours. It includes timestamps, log categories, playback/network/File Provider preparation status and errors, and may include show or episode URLs or names in log messages. It also includes up to 200 recent playback start/stop records saved on this device while developer mode is on (what triggered them, whether the device was locked, and the type of audio output). You choose the recipient on the next screen.",
+            "Tệp văn bản được tạo từ nhật ký tiến trình osmPod trong 6 giờ gần nhất. Tệp gồm thời gian, loại nhật ký, trạng thái/lỗi phát, mạng, chuẩn bị File Provider và có thể có URL hoặc tên chương trình/tập. Tệp cũng gồm tối đa 200 bản ghi bắt đầu/dừng phát gần nhất được lưu trên thiết bị khi bật chế độ nhà phát triển (nguyên nhân, trạng thái khóa màn hình, loại đầu ra âm thanh). Bạn chọn nơi nhận ở màn hình tiếp theo."
         )
     }
 }
