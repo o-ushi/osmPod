@@ -2,6 +2,23 @@ import Foundation
 import OSLog
 import UIKit
 
+/// 「何が再生を始めたか・止めたか」の記録。OSLog はアプリの終了や量で消えるため、
+/// 別に直近の分だけを端末内へ残す。開発者モード ON のときだけ書く。
+@MainActor
+enum PlaybackStartLog {
+    private static let key = "playbackStartLog"
+    private static let maxEntries = 200
+
+    static var entries: [String] {
+        UserDefaults.standard.stringArray(forKey: key) ?? []
+    }
+
+    static func append(_ line: String) {
+        let stamped = "[\(DebugLogExporter.dateFormatter.string(from: .now))] \(line)"
+        UserDefaults.standard.set(Array((entries + [stamped]).suffix(maxEntries)), forKey: key)
+    }
+}
+
 /// 開発者向けデバッグメニューから、直近の再生関連ログ（`bgLog` / `prepLog` など）を
 /// 書き出すためのユーティリティ。
 ///
@@ -13,7 +30,7 @@ import UIKit
 @MainActor
 enum DebugLogExporter {
     private static let subsystem = "com.osamushikubo.osmPod"
-    private static let dateFormatter: DateFormatter = {
+    fileprivate static let dateFormatter: DateFormatter = {
         let f = DateFormatter()
         f.dateFormat = "yyyy-MM-dd HH:mm:ss.SSS"
         f.locale = Locale(identifier: "en_US_POSIX")
@@ -43,7 +60,13 @@ enum DebugLogExporter {
             body = lines.joined(separator: "\n")
         }
 
-        let text = headerText(hoursBack: hoursBack) + "\n\n" + body
+        let triggers = PlaybackStartLog.entries
+        let text = [
+            headerText(hoursBack: hoursBack),
+            "=== 再生の開始・停止のきっかけ（直近\(triggers.count)件、アプリ再起動後も残る）===\n"
+                + (triggers.isEmpty ? "記録なし" : triggers.joined(separator: "\n")),
+            "=== 詳細ログ ===\n" + body,
+        ].joined(separator: "\n\n")
 
         let url = FileManager.default.temporaryDirectory
             .appendingPathComponent("osmPod-debug-log-\(Int(Date().timeIntervalSince1970)).txt")

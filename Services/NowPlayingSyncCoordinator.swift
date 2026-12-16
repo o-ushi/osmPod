@@ -42,7 +42,7 @@ final class NowPlayingSyncCoordinator {
         nowPlayingSession?.remoteCommandCenter ?? MPRemoteCommandCenter.shared()
     }
 
-    /// 新しい AVPlayer ができるたび（`startPlayback` / `installRestoredPlayer`）に呼ぶ。
+    /// 新しい AVPlayer ができるたび（`startPlayback` / `installPausedPlayer`）に呼ぶ。
     ///
     /// 既存セッションの players を addPlayer/removePlayer で入れ替える方式は試したが、
     /// OS 側（nowplayingd）の内部登録状態と Swift 側の `session.players` がズレることがあり、
