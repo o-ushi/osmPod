@@ -146,7 +146,7 @@ v1.81 のまま。変更不要。
 
 - [ ] Xcode のバージョン（MARKETING_VERSION 1.86・ビルド 1）と App Store Connect のバージョン番号が一致している（アプリ本体と共有拡張の両方。公開済みの 1.85 より大きいこと）
 - [ ] 最新情報と審査員へのメモを貼った（ほかの欄は前回のまま）
-- [ ] 公開中のプライバシーポリシー（Google ドキュメント）の診断ログの段落を、`docs/privacy-policy-ja.md` に合わせて更新した（App Privacy の回答は変更なし）
+- [ ] 公開中のプライバシーポリシー（Google ドキュメント）の診断ログの段落と最終更新日を、`docs/privacy-policy-ja.md` に合わせて更新した（App Privacy の回答は変更なし）
 - [ ] 実機で、15秒戻るを押す・端末を振る・Bluetooth を切ると、書き出したログの先頭にそれぞれの記録が出る
 - [ ] 実機で「再生ログを共有」の説明文に再生の開始・停止・位置の移動の記録が書かれていて、書き出したログの先頭にその記録が出る
 - [ ] Release でビルドした `.app` の Info.plist で、`UIRequiresFullScreen` が true、iPhone は縦のみ、iPad は縦・上下逆さま・横左・横右（`docs/app-store-privacy-checklist.md` の手順9）
