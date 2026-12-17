@@ -269,7 +269,7 @@ struct EpisodePlayedStateLongPressModifier: ViewModifier {
     private func markAsUnplayed() {
         episode.markAsUnplayedManually()
         if audioPlayer.currentEpisode?.persistentModelID == episode.persistentModelID {
-            audioPlayer.seek(to: 0)
+            audioPlayer.seek(to: 0, trigger: "markUnplayed")
         }
         try? modelContext.save()
     }

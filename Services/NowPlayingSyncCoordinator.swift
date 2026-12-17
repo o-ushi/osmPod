@@ -445,7 +445,7 @@ final class NowPlayingSyncCoordinator {
             guard let self, let owner = self.owner else { return .commandFailed }
             return self.performRemoteCommand {
                 guard owner.currentEpisode != nil else { return .commandFailed }
-                owner.seekForward()
+                owner.seekForward(trigger: "remote")
                 return .success
             }
         }
@@ -454,7 +454,7 @@ final class NowPlayingSyncCoordinator {
             guard let self, let owner = self.owner else { return .commandFailed }
             return self.performRemoteCommand {
                 guard owner.currentEpisode != nil else { return .commandFailed }
-                owner.seekBackward()
+                owner.seekBackward(trigger: "remote")
                 return .success
             }
         }
@@ -463,7 +463,7 @@ final class NowPlayingSyncCoordinator {
                   let e = event as? MPChangePlaybackPositionCommandEvent else { return .commandFailed }
             return self.performRemoteCommand {
                 guard owner.currentEpisode != nil else { return .commandFailed }
-                owner.seek(to: e.positionTime)
+                owner.seek(to: e.positionTime, trigger: "remoteSlider")
                 return .success
             }
         }
