@@ -132,7 +132,7 @@ struct PlayerView: View {
                         onEditingChanged: { editing in
                             if !editing {
                                 isDraggingSlider = false
-                                audioPlayer.seek(to: sliderDragValue)
+                                audioPlayer.seek(to: sliderDragValue, trigger: "playerSlider")
                             }
                         }
                     )
@@ -176,7 +176,7 @@ struct PlayerView: View {
                 HStack(spacing: 36) {
                     Button {
                         HapticManager.shared.provideFeedback()
-                        audioPlayer.seekBackward()
+                        audioPlayer.seekBackward(trigger: "playerButton")
                     } label: {
                         Image(systemName: "gobackward.15")
                             .font(.title)
@@ -201,7 +201,7 @@ struct PlayerView: View {
 
                     Button {
                         HapticManager.shared.provideFeedback()
-                        audioPlayer.seekForward()
+                        audioPlayer.seekForward(trigger: "playerButton")
                     } label: {
                         Image(systemName: "goforward.15")
                             .font(.title)
@@ -387,7 +387,7 @@ struct MiniPlayerView: View {
 
             Button {
                 HapticManager.shared.provideFeedback()
-                audioPlayer.seekBackward()
+                audioPlayer.seekBackward(trigger: "miniPlayerButton")
             } label: {
                 Image(systemName: "gobackward.15")
                     .font(.title3)
@@ -412,7 +412,7 @@ struct MiniPlayerView: View {
 
             Button {
                 HapticManager.shared.provideFeedback()
-                audioPlayer.seekForward()
+                audioPlayer.seekForward(trigger: "miniPlayerButton")
             } label: {
                 Image(systemName: "goforward.15")
                     .font(.title3)

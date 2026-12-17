@@ -169,7 +169,7 @@ struct MainView: View {
             }
             .background {
                 ShakeDetectView {
-                    audioPlayer.seekBackward(by: AppSettings.shakeRewindSeconds)
+                    audioPlayer.seekBackward(by: AppSettings.shakeRewindSeconds, trigger: "shake")
                 }
                 .frame(width: 0, height: 0)
                 .allowsHitTesting(false)
