@@ -2,7 +2,7 @@ import Foundation
 import OSLog
 import UIKit
 
-/// 「何が再生を始めたか・止めたか」の記録。OSLog はアプリの終了や量で消えるため、
+/// 「何が再生を始めたか・止めたか・位置を動かしたか」の記録。OSLog はアプリの終了や量で消えるため、
 /// 別に直近の分だけを端末内へ残す。開発者モード ON のときだけ書く。
 @MainActor
 enum PlaybackStartLog {
@@ -63,7 +63,7 @@ enum DebugLogExporter {
         let triggers = PlaybackStartLog.entries
         let text = [
             headerText(hoursBack: hoursBack),
-            "=== 再生の開始・停止のきっかけ（直近\(triggers.count)件、アプリ再起動後も残る）===\n"
+            "=== 再生の開始・停止・位置の移動のきっかけ（直近\(triggers.count)件、アプリ再起動後も残る）===\n"
                 + (triggers.isEmpty ? "記録なし" : triggers.joined(separator: "\n")),
             "=== 詳細ログ ===\n" + body,
         ].joined(separator: "\n\n")

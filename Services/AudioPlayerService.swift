@@ -246,7 +246,7 @@ final class AudioPlayerService {
         beginPlayback(episode: episode, context: context, queueContext: queueContext, trigger: trigger)
     }
 
-    /// 再生の開始・停止のきっかけを、アプリを終了しても消えない記録に残す。状態を変える前に呼ぶ。
+    /// 再生の開始・停止・位置の移動のきっかけを、アプリを終了しても消えない記録に残す。状態を変える前に呼ぶ。
     private func recordPlaybackTrigger(_ event: String, trigger: String, extra: String = "") {
         guard AppSettings.developerModeEnabled else { return }
         let appState: String
@@ -274,6 +274,22 @@ final class AudioPlayerService {
         }
         if !extra.isEmpty { line += " \(extra)" }
         PlaybackStartLog.append(line)
+    }
+
+    /// 再生位置が動いた理由を残す。移動前は AVPlayer の実時刻を使う（保存位置は数秒古いことがある）。
+    private func recordPositionChange(_ event: String, trigger: String, to target: TimeInterval) {
+        let base = isInBackground ? inMemoryPlaybackPosition : currentTime
+        var from = base
+        // failed item や、前の seek が終わる前の実時刻は当てにならない。
+        if !isSeeking, let player, player.currentItem?.status == .readyToPlay {
+            let live = player.currentTime().seconds
+            if live.isFinite, live >= 0 { from = live }
+        }
+        recordPlaybackTrigger(
+            event,
+            trigger: trigger,
+            extra: String(format: "from=%.1f to=%.1f delta=%+.1f", from, target, target - from)
+        )
     }
 
     /// - Parameter autoPlay: false なら読み込むだけで、一時停止のまま待つ（オーディオセッションも取らない）。
@@ -400,7 +416,7 @@ final class AudioPlayerService {
             nowPlayingSync.applyNowPlayingInfo()
             nowPlayingSync.syncRemoteCommandsAvailability()
             nowPlayingSync.scheduleNowPlayingReassert()
-            reloadCurrentStreamPreservingState(episode: episode, forcedResumeAt: safePosition)
+            reloadCurrentStreamPreservingState(episode: episode, forcedResumeAt: safePosition, trigger: "resumeFailedItem")
             nowPlayingSync.logNowPlayingEvent("resumePlayback", trigger: trigger, extra: "phase=exit reloadedFailedItem=true")
             return
         }
@@ -463,18 +479,23 @@ final class AudioPlayerService {
         nowPlayingSync.logNowPlayingEvent("pausePlayback", trigger: trigger, extra: "phase=exit")
     }
 
-    func seekForward(by seconds: Double = 15) {
+    /// - Parameter trigger: 何が位置を動かしたか（`PlaybackStartLog` に残す）。
+    func seekForward(by seconds: Double = 15, trigger: String) {
         let base = isInBackground ? inMemoryPlaybackPosition : currentTime
         let target = duration > 0 ? min(base + seconds, duration) : base + seconds
+        recordPositionChange("seek", trigger: trigger, to: target)
         applySeek(to: target)
     }
 
-    func seekBackward(by seconds: Double = 15) {
+    func seekBackward(by seconds: Double = 15, trigger: String) {
         let base = isInBackground ? inMemoryPlaybackPosition : currentTime
-        applySeek(to: max(base - seconds, 0))
+        let target = max(base - seconds, 0)
+        recordPositionChange("seek", trigger: trigger, to: target)
+        applySeek(to: target)
     }
 
-    func seek(to seconds: TimeInterval) {
+    func seek(to seconds: TimeInterval, trigger: String) {
+        recordPositionChange("seek", trigger: trigger, to: seconds)
         applySeek(to: seconds)
     }
 
@@ -884,7 +905,7 @@ final class AudioPlayerService {
                 }
                 guard self.isPlaying, itemFailed else { return }
                 if self.finishInsteadOfRecoveringIfNearEnd(at: capturedPosition, reason: "network-recovery") { return }
-                self.reloadCurrentStreamPreservingState(episode: episode, forcedResumeAt: capturedPosition)
+                self.reloadCurrentStreamPreservingState(episode: episode, forcedResumeAt: capturedPosition, trigger: "networkRecovery")
             }
         }
         monitor.start(queue: .global(qos: .utility))
@@ -1154,7 +1175,7 @@ final class AudioPlayerService {
         }
         lastStalledReloadUptime = now
         bgLog.warning("⚠️ stall detected at \(self.currentTime)s — reloading stream")
-        reloadCurrentStreamPreservingState(episode: episode)
+        reloadCurrentStreamPreservingState(episode: episode, trigger: "stall")
     }
 
     private func loadDurationFromAssetIfNeeded(generation: Int) async {
@@ -1623,7 +1644,7 @@ final class AudioPlayerService {
         }
     }
 
-    private func reloadCurrentStreamPreservingState(episode: Episode, forcedResumeAt: TimeInterval? = nil) {
+    private func reloadCurrentStreamPreservingState(episode: Episode, forcedResumeAt: TimeInterval? = nil, trigger: String) {
         // 終わり処理のあとに届いた復帰で、末尾へ巻き戻して再生し直さない。
         guard !didReachPlaybackEnd else { return }
         guard let url = resolvePlaybackURL(for: episode), player != nil else { return }
@@ -1633,6 +1654,7 @@ final class AudioPlayerService {
         // 未指定の場合はバックグラウンド中は inMemoryPlaybackPosition、フォアグラウンドは currentTime を使う。
         let basePosition = isInBackground ? inMemoryPlaybackPosition : currentTime
         let resumeAt = max(forcedResumeAt ?? basePosition, 0)
+        recordPositionChange("reload", trigger: trigger, to: resumeAt)
         // replaceCurrentItem 前に確定した位置を記録する。
         // attachItemStatusObserver が item 失敗をキャプチャする時点では currentTime が
         // 0 に汚染されている可能性があるため、ここで保存した値を優先して使う。
@@ -1922,6 +1944,7 @@ final class AudioPlayerService {
         case .oldDeviceUnavailable:
             // Apple HIG: イヤホン・Bluetooth が外れたら自動で一時停止する
             if isPlaying {
+                recordPlaybackTrigger("pause", trigger: "audioDeviceDisconnected")
                 player?.pause()
                 notePlaybackStoppedWithoutUserAction(notifyOthersOnDeactivation: true)
                 // イヤホン等の切断による自動停止。バックグラウンド中でも強制フラッシュする。
