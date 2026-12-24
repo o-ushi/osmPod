@@ -74,6 +74,15 @@ class PlatformServices extends ChangeNotifier {
 
   static Future<void> _resetFiles() => _channel.invokeMethod('resetFiles');
 
+  /// Swift 版（1.86 まで）の端末内のライブラリ（JSON）。無ければ null。読めなければ PlatformException。
+  static Future<String?> readSwiftLibrary() async {
+    try {
+      return await _channel.invokeMethod<String>('readSwiftLibrary');
+    } on MissingPluginException {
+      return null;
+    }
+  }
+
   /// 開発用の署名で入れたアプリか（Xcode から入れた版・シミュレータ）。
   /// App Store と TestFlight から入れたものでは false。起動時に1回だけ聞く。
   static Future<bool> isDeveloperBuild() async {

@@ -15,6 +15,7 @@ import 'playback/player_engine.dart';
 import 'data/cloud_sync.dart';
 import 'data/episode_downloads.dart';
 import 'state/auto_refresh.dart';
+import 'data/swift_migration.dart';
 import 'state/platform_services.dart';
 import 'state/purchases.dart';
 import 'widgets/cloud_preparation_overlay.dart';
@@ -116,7 +117,14 @@ Future<void> main() async {
   final purchases = Purchases(plan, ChannelStoreGateway())..start();
   unawaited(purchases.syncPlanWithStore());
   try {
-    library = await LibraryStore.load(await LibraryDatabase.open());
+    final db = await LibraryDatabase.open();
+    // Swift 版から更新した最初の起動で、端末内のライブラリを一度だけ写す。
+    await SwiftLibraryMigration.runIfNeeded(
+      db,
+      prefs,
+      PlatformServices.readSwiftLibrary,
+    );
+    library = await LibraryStore.load(db);
     refresher = LibraryRefresher(library, fetcher);
     downloads = EpisodeDownloads(library);
     await downloads.prepare();

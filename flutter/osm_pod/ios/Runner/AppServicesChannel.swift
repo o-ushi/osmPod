@@ -12,6 +12,7 @@ import UniformTypeIdentifiers
 /// - `exportDebugLog`: 開発者モードのログを書き出してパスを返す（Swift `DebugLogExporter`）
 /// - `playClick`: 操作音（Swift `HapticManager.playSound`）
 /// - `resetFiles`: 購入時の状態へ戻すとき、端末内のファイルと一時データを消す
+/// - `readSwiftLibrary`: Swift 版（1.86 まで）の端末内のライブラリを JSON で返す。無ければ nil
 /// - `isDeveloperBuild`: 開発用の署名で入れたアプリか（osmStroll と同じ見分け方）
 final class AppServicesChannel: NSObject, UIDocumentPickerDelegate {
   static let shared = AppServicesChannel()
@@ -56,6 +57,17 @@ final class AppServicesChannel: NSObject, UIDocumentPickerDelegate {
       result(nil)
     case "isDeveloperBuild":
       result(Self.isDeveloperBuild)
+    case "readSwiftLibrary":
+      DispatchQueue.global(qos: .userInitiated).async {
+        let reply: Any?
+        do {
+          reply = try SwiftLibraryMigration.readLibrary()
+        } catch {
+          reply = FlutterError(
+            code: "swiftLibrary", message: String(describing: error), details: nil)
+        }
+        DispatchQueue.main.async { result(reply) }
+      }
     default:
       result(FlutterMethodNotImplemented)
     }
@@ -133,6 +145,10 @@ final class AppServicesChannel: NSObject, UIDocumentPickerDelegate {
     let support = fm.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
     for name in ["EpisodeDownloads", "LocalFileImports", "FolderBookmarks"] {
       try? fm.removeItem(at: support.appendingPathComponent(name, isDirectory: true))
+    }
+    // Swift 版（1.86 まで）のライブラリ。引き継ぎのあとも残してあるので、ここで消す。
+    for name in ["default.store", "default.store-shm", "default.store-wal"] {
+      try? fm.removeItem(at: support.appendingPathComponent(name))
     }
     let temp = fm.temporaryDirectory
     if let entries = try? fm.contentsOfDirectory(at: temp, includingPropertiesForKeys: nil) {

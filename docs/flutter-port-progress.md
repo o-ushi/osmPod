@@ -902,3 +902,22 @@ Swift 版 1.86 の再生記録で、再生ボタンを押した 3.5 秒後に `t
 
 - Flutter 版のバージョンは 2.0.0（`pubspec.yaml` の `version: 2.0.0+1`。ビルド番号は 1 から）。Swift 版の最後の公開は 1.86。アプリと共有拡張の番号は、どちらもこの1か所から入る（共有拡張はビルド時にアプリの番号を写す）。
 - Bundle ID はまだ開発用の `com.osamushikubo.osmPod.flutter` のまま。本番への切り替え（置き換え出荷）は別に決める。
+
+## 2026-12-24 申請の準備（v2.0.0 を osmPod の更新として出す。利用者の指示）
+
+- **Swift 版からの引き継ぎ**（新規。指示書7で範囲外としていた「端末内ストア引き継ぎ」を、置き換えて出すと決まったので作った）。
+  - ネイティブ `ios/Runner/SwiftLibraryMigration.swift`: Swift 版の SwiftData（`Application Support/default.store`）を、Swift 版と同じモデル定義の写しで読み取り専用（`allowsSave: false`）で開き、番組・エピソード（再生位置・再生済み・お気に入り・新着・ダウンロードしたファイルの場所）・フォルダ（親子・お気に入りルート）・フォルダの中身・ショートカットを JSON にする（チャンネル `readSwiftLibrary`）。
+  - Dart `lib/data/swift_migration.dart`: 起動時、データベースを開いた直後・既定フォルダを作る前に一度だけ、1つの書き込みで写す。フィードは読み直さない（通信が無くても全部移る）。印 `flutterMigration.swiftLibrary`。番組がすでにあれば写さない。読めなければ印を立てずに次の起動で試す（そのとき作った既定フォルダは置き換える）。
+  - 設定はキーが同じなのでそのまま読める。型の違う4つ（日時2つ、フォルダの開閉の辞書2つ）だけ、Dart が読む前に AppDelegate で直す（開閉の記憶のキーは、作成時刻をミリ秒に丸めた Flutter 版の書き方に直す）。
+  - Swift 版のストアは残し、購入時の状態へ戻すときに消す。
+  - 確かめたこと: テスト4件（全部写る・ストアが無い・読めない→次の起動・すでに番組がある）。シミュレータで、Swift 版 1.86 の入った端末に本番の Bundle ID の Flutter 版を上書きして起動し、番組1・回3（再生済み2）・フォルダ3・フォルダの中身・開いた番組の記憶・言語・検索の同意が引き継がれた。
+- **本番の版の作り方**: ビルド構成 `Release-prod` とスキーム `prod`（Flutter の flavor）を足した。`flutter build ipa --flavor prod` で、Bundle ID `com.osamushikubo.osmPod`（共有拡張 `com.osamushikubo.osmPod.ShareImport`）、表示名 osmPod、URL scheme `osmpod`、ペーストボード `com.osamushikubo.osmPod.shareImport` になる（どれも Swift 版と同じ）。iCloud キー値も Swift 版と同じ識別子になる。普段の実行・テストは今までどおり開発用（osmPod Dev）。`prod` スキームは試験用の StoreKit の設定を使わない。
+- **Info.plist に画面の向きと全画面を入れた**。ビルド設定の `INFOPLIST_KEY_*` は、自前の Info.plist を使う Runner では効いておらず、向きの制限も `UIRequiresFullScreen` も入っていなかった。Swift 版と同じく iPhone は縦だけ、iPad は4方向、全画面。
+- **プライバシーマニフェスト**（`ios/Runner/PrivacyInfo.xcprivacy`）: UserDefaults（CA92.1）と起動からの経過時間（35F9.1、シェイクと再生の経過の計測）。収集・トラッキングなし。
+- 申請書: `docs/app-store-metadata-ja.md`（2.0.0 の最新情報・概要の1行・審査員へのメモ・チェックリスト）、`docs/app-review-notes-ja-send.txt`、`docs/privacy-policy-ja.md`（購入時の状態へ戻すの段落、最終更新日）。
+- 文字の折り返しの点検を流し直した: 24通り合格。はみ出し・押された折り返し・1文字だけの行は0件。「…」で切れるのは、わざと長くした名前の256件（検索の中の同意の画面で、登録先のフォルダ名の5件が増えただけ）。
+
+確かめたこと: `flutter analyze` 問題なし、`flutter test` 180件合格、`flutter build ipa --flavor prod` 成功（中の Info.plist・共有拡張・権限の値を確かめた。`get-task-allow` は false）。
+
+未確認: 実機で 1.86 から上書きしたときの引き継ぎ（TestFlight で確かめるのがよい）。本物の App Store での購入・復元。iCloud 同期（2台）。スクリーンショット（新しい見た目で撮り直しが要る）。起動画面は Flutter の既定（白地）のまま（Swift 版も白地）。
+- シミュレータ（iPhone 17 Pro）の Swift 版は、この確かめで Flutter 版に置き換わった。元のデータは控えてある（作業用フォルダ）。

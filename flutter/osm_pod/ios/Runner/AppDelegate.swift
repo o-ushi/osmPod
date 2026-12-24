@@ -7,6 +7,8 @@ import UIKit
     _ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
   ) -> Bool {
+    // Swift 版から更新したとき、Dart が設定を読む前に、型の違う設定を直す。
+    SwiftLibraryMigration.convertUserDefaultsIfNeeded()
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
   }
 

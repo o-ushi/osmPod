@@ -30,12 +30,14 @@
 		97C146FC1CF9000F007C117D /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FA1CF9000F007C117D /* Main.storyboard */; };
 		97C146FE1CF9000F007C117D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FD1CF9000F007C117D /* Assets.xcassets */; };
 		97C147011CF9000F007C117D /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FF1CF9000F007C117D /* LaunchScreen.storyboard */; };
+		A15A15A15A15A15A15A15A01 /* TourUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A15A15A15A15A15A15A15A02 /* TourUITests.swift */; };
+		A1B2C3D4E5F6071829304A5B /* SwiftLibraryMigration.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6071829304A5C /* SwiftLibraryMigration.swift */; };
 		A98A49F84083108AD0572F60 /* PurchaseSyncUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3716834737FFEE1849A27EA4 /* PurchaseSyncUITests.swift */; };
 		ACA99BF8ECEC863535DFABE7 /* DeviceChannel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9155403C44CD93B7CB73385D /* DeviceChannel.swift */; };
 		B1DB948DBECCEEAE077968DF /* osmPodDev.storekit in Resources */ = {isa = PBXBuildFile; fileRef = F5237C7C4389EE361C20E0D8 /* osmPodDev.storekit */; };
 		BBB495D37DE503EC15C86C64 /* SettingsUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DFD821301555ED333A48F10E /* SettingsUITests.swift */; };
-		A15A15A15A15A15A15A15A01 /* TourUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A15A15A15A15A15A15A15A02 /* TourUITests.swift */; };
 		BDF6D23296EE1E6DB3D092A9 /* PlaybackRecord.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2000203911FD136ECC8D168A /* PlaybackRecord.swift */; };
+		C0FFEE0000000000000000B1 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = C0FFEE0000000000000000B2 /* PrivacyInfo.xcprivacy */; };
 		C2A1578E6CA1814FAC53878F /* AppServicesChannel.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5D57AFEE87F40B84D2DCFCE /* AppServicesChannel.swift */; };
 		CD19C1238FB378913E353794 /* SfSymbolChannel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A5A8B627D490120270DAC34 /* SfSymbolChannel.swift */; };
 		E144792096AE9040D88A974F /* PlayerEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3413C848BA613084900F5E0E /* PlayerEngine.swift */; };
@@ -97,6 +99,7 @@
 		2000203911FD136ECC8D168A /* PlaybackRecord.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PlaybackRecord.swift; sourceTree = "<group>"; };
 		204E7636463C9AB68FD0EEC3 /* AddShowUITests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AddShowUITests.swift; sourceTree = "<group>"; };
 		23149055A3FBFD625B0A1323 /* osmPodShare.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = osmPodShare.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		2D9B51F968E928B05E553AED /* Pods-Runner.release-prod.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.release-prod.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.release-prod.xcconfig"; sourceTree = "<group>"; };
 		331C807B294A618700263BE5 /* RunnerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RunnerTests.swift; sourceTree = "<group>"; };
 		331C8081294A63A400263BE5 /* RunnerTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = RunnerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		3413C848BA613084900F5E0E /* PlayerEngine.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PlayerEngine.swift; sourceTree = "<group>"; };
@@ -113,6 +116,7 @@
 		75A7ECB4E63D63751F56C48F /* RunnerUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = RunnerUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		7884E8672EC3CC0400C636F2 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
 		7AFA3C8E1D35360C0083082E /* Release.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = Release.xcconfig; path = Flutter/Release.xcconfig; sourceTree = "<group>"; };
+		89C12BA181EBB82E7F601508 /* Pods-RunnerTests.release-prod.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RunnerTests.release-prod.xcconfig"; path = "Target Support Files/Pods-RunnerTests/Pods-RunnerTests.release-prod.xcconfig"; sourceTree = "<group>"; };
 		8E60CDF7190B7ADC3295C7EC /* Pods-Runner.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.debug.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.debug.xcconfig"; sourceTree = "<group>"; };
 		909D3A34190463CF32E4C4CB /* Runner.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = Runner.entitlements; sourceTree = "<group>"; };
 		9155403C44CD93B7CB73385D /* DeviceChannel.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = DeviceChannel.swift; sourceTree = "<group>"; };
@@ -127,14 +131,17 @@
 		97C147021CF9000F007C117D /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		98239A51704A66D928BE6CBA /* DownloadShakeUITests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = DownloadShakeUITests.swift; sourceTree = "<group>"; };
 		9ECD8CF0C2A8602ED28AC6BA /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		A15A15A15A15A15A15A15A02 /* TourUITests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TourUITests.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F6071829304A5C /* SwiftLibraryMigration.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SwiftLibraryMigration.swift; sourceTree = "<group>"; };
 		AB62B0B8EA6EFCC2D0BA9187 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
 		BC26EBADABC53D5544CA1310 /* ShareInboxChannel.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ShareInboxChannel.swift; sourceTree = "<group>"; };
 		BC54F21BA1601086082F8F6A /* osmPodDev.storekit */ = {isa = PBXFileReference; includeInIndex = 1; path = osmPodDev.storekit; sourceTree = "<group>"; };
+		C0FFEE0000000000000000A1 /* Release-prod.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = "Release-prod.xcconfig"; path = "Flutter/Release-prod.xcconfig"; sourceTree = "<group>"; };
+		C0FFEE0000000000000000B2 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		C5D57AFEE87F40B84D2DCFCE /* AppServicesChannel.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AppServicesChannel.swift; sourceTree = "<group>"; };
 		CC407CB21EFD6684037F64F5 /* ShareViewController.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ShareViewController.swift; sourceTree = "<group>"; };
 		D5C240D883CD7C198CADF23E /* Pods_Runner.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_Runner.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		DFD821301555ED333A48F10E /* SettingsUITests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SettingsUITests.swift; sourceTree = "<group>"; };
-		A15A15A15A15A15A15A15A02 /* TourUITests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TourUITests.swift; sourceTree = "<group>"; };
 		F5237C7C4389EE361C20E0D8 /* osmPodDev.storekit */ = {isa = PBXFileReference; includeInIndex = 1; path = osmPodDev.storekit; sourceTree = "<group>"; };
 		F7711F91818B2AF99273ECF6 /* Pods-RunnerTests.profile.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RunnerTests.profile.xcconfig"; path = "Target Support Files/Pods-RunnerTests/Pods-RunnerTests.profile.xcconfig"; sourceTree = "<group>"; };
 		FC52E58161A2591FECF65DF3 /* OsmFlutterViewController.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = OsmFlutterViewController.swift; sourceTree = "<group>"; };
@@ -223,6 +230,7 @@
 				3B3967151E833CAA004F5970 /* AppFrameworkInfo.plist */,
 				9740EEB21CF90195004384FC /* Debug.xcconfig */,
 				7AFA3C8E1D35360C0083082E /* Release.xcconfig */,
+				C0FFEE0000000000000000A1 /* Release-prod.xcconfig */,
 				9740EEB31CF90195004384FC /* Generated.xcconfig */,
 			);
 			name = Flutter;
@@ -258,6 +266,7 @@
 			children = (
 				97C146FA1CF9000F007C117D /* Main.storyboard */,
 				97C146FD1CF9000F007C117D /* Assets.xcassets */,
+				C0FFEE0000000000000000B2 /* PrivacyInfo.xcprivacy */,
 				97C146FF1CF9000F007C117D /* LaunchScreen.storyboard */,
 				97C147021CF9000F007C117D /* Info.plist */,
 				1498D2321E8E86230040F4C2 /* GeneratedPluginRegistrant.h */,
@@ -277,6 +286,7 @@
 				FC52E58161A2591FECF65DF3 /* OsmFlutterViewController.swift */,
 				566DFC0F1A2D805CE563280A /* CloudKeyValueChannel.swift */,
 				50B6827E13A6F3427A3CC5B8 /* StoreChannel.swift */,
+				A1B2C3D4E5F6071829304A5C /* SwiftLibraryMigration.swift */,
 				909D3A34190463CF32E4C4CB /* Runner.entitlements */,
 				BC54F21BA1601086082F8F6A /* osmPodDev.storekit */,
 			);
@@ -302,6 +312,8 @@
 				9712EF1ADD953CC164627F24 /* Pods-RunnerTests.debug.xcconfig */,
 				4FB0460FD03BD70E40018440 /* Pods-RunnerTests.release.xcconfig */,
 				F7711F91818B2AF99273ECF6 /* Pods-RunnerTests.profile.xcconfig */,
+				2D9B51F968E928B05E553AED /* Pods-Runner.release-prod.xcconfig */,
+				89C12BA181EBB82E7F601508 /* Pods-RunnerTests.release-prod.xcconfig */,
 			);
 			name = Pods;
 			path = Pods;
@@ -452,6 +464,7 @@
 				97C147011CF9000F007C117D /* LaunchScreen.storyboard in Resources */,
 				3B3967161E833CAA004F5970 /* AppFrameworkInfo.plist in Resources */,
 				97C146FE1CF9000F007C117D /* Assets.xcassets in Resources */,
+				C0FFEE0000000000000000B1 /* PrivacyInfo.xcprivacy in Resources */,
 				97C146FC1CF9000F007C117D /* Main.storyboard in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -608,6 +621,7 @@
 				653C7995FB93F61CFC4CC56D /* OsmFlutterViewController.swift in Sources */,
 				7B6B808F52ECEF2CDF5A2A30 /* CloudKeyValueChannel.swift in Sources */,
 				5BF967C60F06E4DBC7E185E4 /* StoreChannel.swift in Sources */,
+				A1B2C3D4E5F6071829304A5B /* SwiftLibraryMigration.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -669,8 +683,8 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				OSM_SHARE_PASTEBOARD = com.osamushikubo.osmPod.flutter.shareImport;
 				OSM_DISPLAY_NAME = "osmPod Dev";
+				OSM_SHARE_PASTEBOARD = com.osamushikubo.osmPod.flutter.shareImport;
 				OSM_URL_SCHEME = "osmpod-flutter";
 				PRODUCT_BUNDLE_IDENTIFIER = com.osamushikubo.osmPod.flutter.share;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -754,8 +768,8 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				OSM_SHARE_PASTEBOARD = com.osamushikubo.osmPod.flutter.shareImport;
 				OSM_DISPLAY_NAME = "osmPod Dev";
+				OSM_SHARE_PASTEBOARD = com.osamushikubo.osmPod.flutter.shareImport;
 				OSM_URL_SCHEME = "osmpod-flutter";
 				PRODUCT_BUNDLE_IDENTIFIER = com.osamushikubo.osmPod.flutter;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -781,8 +795,8 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				OSM_SHARE_PASTEBOARD = com.osamushikubo.osmPod.flutter.shareImport;
 				OSM_DISPLAY_NAME = "osmPod Dev";
+				OSM_SHARE_PASTEBOARD = com.osamushikubo.osmPod.flutter.shareImport;
 				OSM_URL_SCHEME = "osmpod-flutter";
 				PRODUCT_BUNDLE_IDENTIFIER = com.osamushikubo.osmPod.flutter.share;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -859,8 +873,8 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				OSM_SHARE_PASTEBOARD = com.osamushikubo.osmPod.flutter.shareImport;
 				OSM_DISPLAY_NAME = "osmPod Dev";
+				OSM_SHARE_PASTEBOARD = com.osamushikubo.osmPod.flutter.shareImport;
 				OSM_URL_SCHEME = "osmpod-flutter";
 				PRODUCT_BUNDLE_IDENTIFIER = com.osamushikubo.osmPod.flutter.share;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -1004,8 +1018,8 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				OSM_SHARE_PASTEBOARD = com.osamushikubo.osmPod.flutter.shareImport;
 				OSM_DISPLAY_NAME = "osmPod Dev";
+				OSM_SHARE_PASTEBOARD = com.osamushikubo.osmPod.flutter.shareImport;
 				OSM_URL_SCHEME = "osmpod-flutter";
 				PRODUCT_BUNDLE_IDENTIFIER = com.osamushikubo.osmPod.flutter;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -1035,8 +1049,8 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				OSM_SHARE_PASTEBOARD = com.osamushikubo.osmPod.flutter.shareImport;
 				OSM_DISPLAY_NAME = "osmPod Dev";
+				OSM_SHARE_PASTEBOARD = com.osamushikubo.osmPod.flutter.shareImport;
 				OSM_URL_SCHEME = "osmpod-flutter";
 				PRODUCT_BUNDLE_IDENTIFIER = com.osamushikubo.osmPod.flutter;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -1062,6 +1076,154 @@
 				TEST_TARGET_NAME = Runner;
 			};
 			name = Debug;
+		};
+		C0FFEE000000000000000001 /* Release-prod */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 89C12BA181EBB82E7F601508 /* Pods-RunnerTests.release-prod.xcconfig */;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.osamushikubo.osmPod.flutter.RunnerTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Runner.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Runner";
+			};
+			name = "Release-prod";
+		};
+		C0FFEE000000000000000002 /* Release-prod */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = ELS6C2V4CR;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.osamushikubo.osmPod.flutter.RunnerUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Runner;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = "Release-prod";
+		};
+		C0FFEE000000000000000003 /* Release-prod */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++0x";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				GCC_C_LANGUAGE_STANDARD = gnu99;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SUPPORTED_PLATFORMS = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = "Release-prod";
+		};
+		C0FFEE000000000000000004 /* Release-prod */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = C0FFEE0000000000000000A1 /* Release-prod.xcconfig */;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = Runner/Runner.entitlements;
+				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
+				DEVELOPMENT_TEAM = ELS6C2V4CR;
+				ENABLE_BITCODE = NO;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Runner/Info.plist;
+				INFOPLIST_KEY_UIRequiresFullScreen = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				OSM_DISPLAY_NAME = osmPod;
+				OSM_SHARE_PASTEBOARD = com.osamushikubo.osmPod.shareImport;
+				OSM_URL_SCHEME = osmpod;
+				PRODUCT_BUNDLE_IDENTIFIER = com.osamushikubo.osmPod;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_OBJC_BRIDGING_HEADER = "Runner/Runner-Bridging-Header.h";
+				SWIFT_VERSION = 5.0;
+				VERSIONING_SYSTEM = "apple-generic";
+			};
+			name = "Release-prod";
+		};
+		C0FFEE000000000000000005 /* Release-prod */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 9740EEB31CF90195004384FC /* Generated.xcconfig */;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = ELS6C2V4CR;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = osmPodShare/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				OSM_DISPLAY_NAME = osmPod;
+				OSM_SHARE_PASTEBOARD = com.osamushikubo.osmPod.shareImport;
+				OSM_URL_SCHEME = osmpod;
+				PRODUCT_BUNDLE_IDENTIFIER = com.osamushikubo.osmPod.ShareImport;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = "Release-prod";
 		};
 		CF99621853C1156EC1EC2713 /* Release */ = {
 			isa = XCBuildConfiguration;
@@ -1107,6 +1269,7 @@
 			buildConfigurations = (
 				331C8088294A63A400263BE5 /* Debug */,
 				331C8089294A63A400263BE5 /* Release */,
+				C0FFEE000000000000000001 /* Release-prod */,
 				331C808A294A63A400263BE5 /* Profile */,
 			);
 			defaultConfigurationIsVisible = 0;
@@ -1116,6 +1279,7 @@
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				CF99621853C1156EC1EC2713 /* Release */,
+				C0FFEE000000000000000002 /* Release-prod */,
 				ADDBEC42CF712C25090CD75C /* Debug */,
 				EFB465364E00A4A20813BFE5 /* Profile */,
 			);
@@ -1127,6 +1291,7 @@
 			buildConfigurations = (
 				97C147031CF9000F007C117D /* Debug */,
 				97C147041CF9000F007C117D /* Release */,
+				C0FFEE000000000000000003 /* Release-prod */,
 				249021D3217E4FDB00AE95B9 /* Profile */,
 			);
 			defaultConfigurationIsVisible = 0;
@@ -1137,6 +1302,7 @@
 			buildConfigurations = (
 				97C147061CF9000F007C117D /* Debug */,
 				97C147071CF9000F007C117D /* Release */,
+				C0FFEE000000000000000004 /* Release-prod */,
 				249021D4217E4FDB00AE95B9 /* Profile */,
 			);
 			defaultConfigurationIsVisible = 0;
@@ -1146,6 +1312,7 @@
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				916B2F8FE18CC4A544ABC1A3 /* Release */,
+				C0FFEE000000000000000005 /* Release-prod */,
 				2D0417DA87618F6D0658824D /* Debug */,
 				12FF0670756BB4434F3329D7 /* Profile */,
 			);
