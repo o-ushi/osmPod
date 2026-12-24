@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" xmlns:media="http://search.yahoo.com/mrss/">
+  <channel>
+    <title>番組A</title>
+    <itunes:title>itunes title is ignored</itunes:title>
+    <itunes:image href="http://127.0.0.1:8765/a.png"/>
+    <image><url>http://127.0.0.1:8765/a-rss.png</url><title>image title</title></image>
+    <item>
+      <title>第1話</title>
+      <enclosure url="http://127.0.0.1:8765/a1.mp3" type="audio/mpeg" length="1"/>
+      <pubDate>Tue, 01 Dec 2026 09:00:00 +0900</pubDate>
+      <description><![CDATA[<p>説明 1</p>]]></description>
+      <itunes:episode>1</itunes:episode>
+    </item>
+    <item>
+      <title>  </title>
+      <enclosure url="http://127.0.0.1:8765/a2.mp3" type="audio/mpeg" length="1"/>
+      <pubDate>Wed, 02 Dec 2026 10:30:00 GMT</pubDate>
+      <description>description loses to itunes:summary</description>
+      <itunes:summary>要約 2</itunes:summary>
+      <itunes:image href="http://127.0.0.1:8765/a2.png"/>
+    </item>
+    <item>
+      <title>音声なしは入らない</title>
+    </item>
+  </channel>
+</rss>

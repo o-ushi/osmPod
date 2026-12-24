@@ -1,0 +1,96 @@
+{
+  "episodeStates" : [
+    {
+      "audioURL" : "http:\/\/127.0.0.1:8765\/a1.mp3",
+      "isFavorite" : true,
+      "isNew" : false,
+      "isPlayed" : true,
+      "playbackPosition" : 0,
+      "showFeedURL" : "http:\/\/127.0.0.1:8765\/feed-a.xml",
+      "totalDuration" : 1800.5
+    },
+    {
+      "audioURL" : "http:\/\/127.0.0.1:8765\/b1.mp3",
+      "isFavorite" : false,
+      "isNew" : true,
+      "isPlayed" : false,
+      "playbackPosition" : 321.25,
+      "showFeedURL" : "http:\/\/127.0.0.1:8765\/feed-b.xml",
+      "totalDuration" : 0
+    }
+  ],
+  "exportedAt" : "2026-12-23T04:26:40Z",
+  "orphanShowFeedURLs" : [
+    "localfolder:\/\/ABC-KEY"
+  ],
+  "rootFolders" : [
+    {
+      "assignedShowFeedURLs" : [
+        "http:\/\/127.0.0.1:8765\/feed-a.xml",
+        "local:\/\/imported-files"
+      ],
+      "children" : [
+        {
+          "assignedShowFeedURLs" : [
+            "http:\/\/127.0.0.1:8765\/feed-b.xml"
+          ],
+          "children" : [
+
+          ],
+          "folderEpisodeRefs" : [
+
+          ],
+          "iconName" : "folder",
+          "name" : "英語",
+          "sortOrder" : 0
+        }
+      ],
+      "folderEpisodeRefs" : [
+        {
+          "audioURL" : "http:\/\/127.0.0.1:8765\/b2.mp3",
+          "showFeedURL" : "http:\/\/127.0.0.1:8765\/feed-b.xml"
+        }
+      ],
+      "iconName" : "star",
+      "name" : "お気に入り",
+      "sortOrder" : 0
+    },
+    {
+      "assignedShowFeedURLs" : [
+
+      ],
+      "children" : [
+
+      ],
+      "folderEpisodeRefs" : [
+
+      ],
+      "iconName" : "clock",
+      "name" : "あとで聴く",
+      "sortOrder" : 1
+    }
+  ],
+  "settings" : {
+    "enableHapticFeedback" : true,
+    "enableSoundFeedback" : true,
+    "episodeOrderOption" : "name",
+    "episodeSortAscending" : true,
+    "folderOrderOption" : "date",
+    "folderSortAscending" : false,
+    "hapticIntensity" : "strong",
+    "language" : "ja",
+    "shakeRewindSeconds" : 30,
+    "skipPlayedEpisodes" : true,
+    "soundVolume" : 0.25
+  },
+  "showAssignments" : [
+    {
+      "feedURL" : "http:\/\/127.0.0.1:8765\/feed-a.xml",
+      "pathFromRoot" : [
+        "勉強",
+        "数学"
+      ]
+    }
+  ],
+  "version" : 2
+}

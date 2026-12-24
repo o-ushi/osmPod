@@ -1,0 +1,39 @@
+{
+  "identifier" : "8F3C2A1D",
+  "nonRenewingSubscriptions" : [
+
+  ],
+  "products" : [
+    {
+      "displayPrice" : "480",
+      "familyShareable" : false,
+      "internalID" : "6740000001",
+      "localizations" : [
+        {
+          "description" : "番組とフォルダの数の上限をなくします（開発用の試験データ）",
+          "displayName" : "osmPod PREMIUM",
+          "locale" : "ja"
+        }
+      ],
+      "productID" : "com.osamushikubo.osmPod.upgrade",
+      "referenceName" : "PREMIUM (dev test)",
+      "type" : "NonConsumable"
+    }
+  ],
+  "settings" : {
+    "_applicationInternalID" : "6740000000",
+    "_failTransactionsEnabled" : false,
+    "_locale" : "ja",
+    "_storefront" : "JPN",
+    "_storeKitErrors" : [
+
+    ]
+  },
+  "subscriptionGroups" : [
+
+  ],
+  "version" : {
+    "major" : 4,
+    "minor" : 0
+  }
+}
