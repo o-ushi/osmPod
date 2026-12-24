@@ -94,7 +94,6 @@ class _LibraryScreenState extends State<LibraryScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 SceneNavBar(
-                  title: 'osmPod',
                   searchController: _search,
                   searchPlaceholder: s.searchPrompt,
                   searchShortPlaceholder: s.search,

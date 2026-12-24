@@ -266,13 +266,29 @@ class OsmPodApp extends StatelessWidget {
         scaffoldBackgroundColor: AppPalette.background,
       ),
       home: home,
-      // Dropbox などのファイルの取り寄せ中は、どの画面の上にも進み具合を出す。
-      builder: (context, child) => Stack(
-        children: [
-          child!,
-          const Positioned.fill(child: CloudPreparationOverlay()),
-        ],
-      ),
+      builder: (context, child) {
+        // 左右の安全域（iPhone Duo は右上の時計の列が右に 84pt）は、全画面でまとめて避ける。
+        // 一つずつの画面は上下の安全域だけを見ればよい。
+        final padding = MediaQuery.paddingOf(context);
+        return ColoredBox(
+          color: AppPalette.background,
+          child: Padding(
+            padding: EdgeInsets.only(left: padding.left, right: padding.right),
+            child: MediaQuery.removePadding(
+              context: context,
+              removeLeft: true,
+              removeRight: true,
+              // Dropbox などのファイルの取り寄せ中は、どの画面の上にも進み具合を出す。
+              child: Stack(
+                children: [
+                  child!,
+                  const Positioned.fill(child: CloudPreparationOverlay()),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
     );
     if (cloudSync case final cloudSync?) {
       app = NotifierScope<CloudSync>(notifier: cloudSync, child: app);

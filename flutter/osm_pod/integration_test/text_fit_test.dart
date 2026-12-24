@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
@@ -34,8 +35,8 @@ import 'package:shared_preferences_platform_interface/shared_preferences_async_p
 
 import '../test/support/app_harness.dart';
 
-/// 文字を大きくしても、短い題が横の部品に押されて折り返したり、切れたりしないかを、
-/// 全画面で調べる（osmStroll の点検と同じ考え方）。本物の書体で測るので、シミュレータで動かす。
+/// 文字を大きくしても、短い題が横の部品に押されて折り返したり、切れたり、縮んだり、
+/// ボタンや別の字にぶつかったりしないかを、全画面で調べる（osmStroll の点検と同じ考え方）。本物の書体で測るので、シミュレータで動かす。
 ///
 /// `flutter test integration_test/text_fit_test.dart -d <シミュレータ>`
 /// 見つかったものは `FIT|` で始まる行に出し、画面の絵を `FIT_OUT`（無ければ端末の一時フォルダ）の
@@ -456,9 +457,23 @@ class _Audit {
     final view = tester.view.physicalSize / tester.view.devicePixelRatio;
     final screen = Offset.zero & view;
     var found = false;
+    final texts = <(RenderParagraph, Rect)>[];
+    final taps = <(RenderBox, Rect)>[];
     void visit(RenderObject object) {
       if (object is RenderParagraph && object.hasSize && object.attached) {
         found |= _paragraph(object, screen);
+        if (_visibleRect(object, screen) != null) {
+          texts.add((object, _inkRect(object)));
+        }
+      }
+      // ボタン（TapArea と各種 Button）だけ。押せないもの（onTap が null）も場所は取るので数える。
+      // 画面の端のスワイプ域やスクロールのような、見えない操作の領域は数えない。
+      if (object is RenderSemanticsGestureHandler &&
+          object.hasSize &&
+          _isButton(object)) {
+        if (_visibleRect(object, screen) case final rect?) {
+          taps.add((object, rect));
+        }
       }
       object.visitChildren(visit);
     }
@@ -466,6 +481,7 @@ class _Audit {
     for (final renderView in tester.binding.renderViews) {
       visit(renderView);
     }
+    found |= _collisions(texts, taps);
     if (found || _pendingShot || const bool.fromEnvironment('FIT_ALL_SHOTS')) {
       await _shot();
     }
@@ -552,6 +568,198 @@ class _Audit {
     painter.dispose();
     return found;
   }
+
+  /// いちばん手前に見えている（中心を押すと、最初に自分か自分の中の子に届く）なら画面上の矩形、
+  /// そうでなければ null。上に別の行や隠れた画面が重なっているものは数えない。
+  Rect? _visibleRect(RenderBox box, Rect screen) {
+    final creator = box.debugCreator;
+    final element = creator is DebugCreator ? creator.element : null;
+    final route = element == null ? null : ModalRoute.of(element);
+    if (route != null && !route.isCurrent) return null;
+    final rect = MatrixUtils.transformRect(
+      box.getTransformTo(null),
+      Offset.zero & box.size,
+    );
+    if (rect.isEmpty || !screen.contains(rect.center)) return null;
+    final hit = HitTestResult();
+    tester.binding.hitTestInView(hit, rect.center, tester.view.viewId);
+    // 字の中の文章のかたまり（TextSpan）は飛ばして、最初の部品を見る。
+    final first = hit.path
+        .map((e) => e.target)
+        .whereType<RenderObject>()
+        .firstOrNull;
+    if (first == null) return null;
+    return identical(first, box) || _isAncestor(box, first) ? rect : null;
+  }
+
+  /// 実際に字が描かれている範囲（画面座標）。行ごとの幅を合わせたもの。
+  Rect _inkRect(RenderParagraph paragraph) {
+    final painter = TextPainter(
+      text: paragraph.text,
+      textDirection: paragraph.textDirection,
+      textAlign: paragraph.textAlign,
+      textScaler: paragraph.textScaler,
+      maxLines: paragraph.maxLines,
+      ellipsis: paragraph.overflow == TextOverflow.ellipsis ? '…' : null,
+      locale: paragraph.locale,
+      strutStyle: paragraph.strutStyle,
+      textWidthBasis: paragraph.textWidthBasis,
+      textHeightBehavior: paragraph.textHeightBehavior,
+    )..layout(minWidth: paragraph.size.width, maxWidth: paragraph.size.width);
+    Rect? ink;
+    var top = 0.0;
+    for (final line in painter.computeLineMetrics()) {
+      final r = Rect.fromLTWH(line.left, top, line.width, line.height);
+      ink = ink == null ? r : ink.expandToInclude(r);
+      top += line.height;
+    }
+    painter.dispose();
+    final local = (ink ?? Rect.zero).intersect(Offset.zero & paragraph.size);
+    return MatrixUtils.transformRect(paragraph.getTransformTo(null), local);
+  }
+
+  /// 字がスクロールの中にあって、先頭からずれているか、表示域の下半分にある（下に浮いた部品へ
+  /// 続けてスクロールできる）なら true。
+  bool _scrolledUnder(RenderBox paragraph, Rect ink) {
+    final creator = paragraph.debugCreator;
+    if (creator is! DebugCreator) return false;
+    // 横に送る列（フォルダの丸ボタンなど）の中でも、縦のスクロールでもぐることがある。
+    final state = Scrollable.maybeOf(creator.element, axis: Axis.vertical);
+    if (state == null) return false;
+    final position = state.position;
+    if (!position.hasContentDimensions || position.maxScrollExtent <= 0) {
+      return false;
+    }
+    if (position.pixels > position.minScrollExtent + 0.5) return true;
+    final box = state.context.findRenderObject();
+    if (box is! RenderBox || !box.hasSize) return false;
+    final view = MatrixUtils.transformRect(
+      box.getTransformTo(null),
+      Offset.zero & box.size,
+    );
+    return ink.center.dy > view.center.dy;
+  }
+
+  bool _sameScrollable(RenderObject a, RenderObject b) {
+    ScrollableState? of(RenderObject o) {
+      final c = o.debugCreator;
+      return c is DebugCreator
+          ? Scrollable.maybeOf(c.element, axis: Axis.vertical)
+          : null;
+    }
+
+    final sa = of(a);
+    return sa != null && identical(sa, of(b));
+  }
+
+  bool _isButton(RenderObject object) {
+    final creator = object.debugCreator;
+    if (creator is! DebugCreator) return false;
+    var found = false;
+    var depth = 0;
+    creator.element.visitAncestorElements((e) {
+      final type = e.widget.runtimeType.toString();
+      if (type == 'TapArea' || type.endsWith('Button')) found = true;
+      return !found && ++depth < 6;
+    });
+    return found;
+  }
+
+  bool _isAncestor(RenderObject ancestor, RenderObject child) {
+    for (RenderObject? p = child.parent; p != null; p = p.parent) {
+      if (identical(p, ancestor)) return true;
+    }
+    return false;
+  }
+
+  /// 字がボタンや別の字に重なる・くっつく（横に [gap] 未満）ものを拾う。
+  bool _collisions(
+    List<(RenderParagraph, Rect)> texts,
+    List<(RenderBox, Rect)> taps,
+  ) {
+    const gap = 4.0;
+    var found = false;
+    bool sameRow(Rect a, Rect b) {
+      final overlap = math.min(a.bottom, b.bottom) - math.max(a.top, b.top);
+      return overlap > math.min(a.height, b.height) * 0.5;
+    }
+
+    double hGap(Rect a, Rect b) =>
+        math.max(a.left, b.left) - math.min(a.right, b.right);
+
+    String describe(RenderObject o) {
+      final c = o.debugCreator;
+      return c is DebugCreator ? c.element.debugGetCreatorChain(6) : '$o';
+    }
+
+    for (final (paragraph, ink) in texts) {
+      if (ink.isEmpty) continue;
+      final text = paragraph.text.toPlainText().trim();
+      if (text.isEmpty) continue;
+      // 画面全体の倍率（端末の画素の比）を除いた、文字だけの縮み。
+      RenderObject root = paragraph;
+      for (var p = root.parent; p != null && p is! RenderView; p = p.parent) {
+        root = p;
+      }
+      final scale =
+          paragraph.getTransformTo(null).getMaxScaleOnAxis() /
+          root.getTransformTo(null).getMaxScaleOnAxis();
+      if (scale < 0.98) {
+        found |= _record(
+          'SHRUNK',
+          text,
+          'scale=${scale.toStringAsFixed(2)} ${describe(paragraph)}',
+        );
+      }
+      final scrolled = _scrolledUnder(paragraph, ink);
+      // スクロールの外に浮いている部品（題、閉じるボタン、ミニプレーヤー）の下へ、
+      // 動いている途中のものがもぐるのは正常。どちらかがそうなら数えない。
+      bool passing(RenderBox other, Rect rect) =>
+          (scrolled || _scrolledUnder(other, rect)) &&
+          !_sameScrollable(paragraph, other);
+      for (final (button, rect) in taps) {
+        if (_isAncestor(button, paragraph)) continue;
+        if (passing(button, rect)) continue;
+        if (rect.contains(ink.center)) continue;
+        final g = hGap(ink, rect);
+        if (ink.overlaps(rect) || (sameRow(ink, rect) && g < gap)) {
+          found |= _record(
+            'COLLIDE',
+            text,
+            'gap=${g.toStringAsFixed(1)} text=${_fmt(ink)} button=${_fmt(rect)} '
+                '${describe(paragraph)} | ${describe(button)}',
+          );
+        }
+      }
+      for (final (other, rect) in texts) {
+        if (identical(other, paragraph) || rect.isEmpty) continue;
+        if (passing(other, rect)) continue;
+        if (identical(other.parent, paragraph.parent)) continue;
+        final otherText = other.text.toPlainText().trim();
+        if (otherText.isEmpty) continue;
+        // 同じ組を2回数えないように、片方の順でだけ見る。
+        if (ink.left > rect.left ||
+            (ink.left == rect.left && ink.top >= rect.top)) {
+          continue;
+        }
+        final g = hGap(ink, rect);
+        final overlap = ink.intersect(rect);
+        if ((!overlap.isEmpty && overlap.width > 1 && overlap.height > 1) ||
+            (sameRow(ink, rect) && g >= 0 && g < gap)) {
+          found |= _record(
+            'COLLIDE',
+            '$text ↔ $otherText',
+            'gap=${g.toStringAsFixed(1)} a=${_fmt(ink)} b=${_fmt(rect)} '
+                '${describe(paragraph)}',
+          );
+        }
+      }
+    }
+    return found;
+  }
+
+  String _fmt(Rect r) =>
+      '${r.left.round()},${r.top.round()},${r.width.round()}x${r.height.round()}';
 
   bool _balanced(RenderBalancedText box, String text, String chain) {
     final lines = box.lines;

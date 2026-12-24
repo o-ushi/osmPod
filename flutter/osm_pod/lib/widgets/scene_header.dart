@@ -60,11 +60,10 @@ class SceneHeaderButton extends StatelessWidget {
   }
 }
 
-/// ライブラリ上部の帯。左に大きな題、右にボタン、下に検索欄。地はブランド青の濃淡で、下の角を丸める。
+/// ライブラリ上部の帯。右にボタン、下に検索欄。題はボタンとぶつかるので出さない。地はブランド青の濃淡で、下の角を丸める。
 class SceneNavBar extends StatelessWidget {
   const SceneNavBar({
     super.key,
-    required this.title,
     required this.trailing,
     required this.searchController,
     required this.searchPlaceholder,
@@ -73,7 +72,6 @@ class SceneNavBar extends StatelessWidget {
     this.onSearchSubmitted,
   });
 
-  final String title;
   final List<Widget> trailing;
   final TextEditingController searchController;
   final FocusNode? searchFocusNode;
@@ -113,29 +111,9 @@ class SceneNavBar extends StatelessWidget {
             SizedBox(
               height: 48,
               child: Row(
-                children: [
-                  Expanded(
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: Alignment.centerLeft,
-                      child: Text(
-                        title,
-                        style: AppText.body.copyWith(
-                          fontSize: 32,
-                          height: 38 / 32,
-                          letterSpacing: -0.8,
-                          fontWeight: FontWeight.w800,
-                          color: AppPalette.onHero,
-                        ),
-                      ),
-                    ),
-                  ),
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    spacing: 10,
-                    children: trailing,
-                  ),
-                ],
+                mainAxisAlignment: MainAxisAlignment.end,
+                spacing: 10,
+                children: trailing,
               ),
             ),
             const SizedBox(height: 12),

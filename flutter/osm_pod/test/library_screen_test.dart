@@ -95,6 +95,24 @@ void main() {
   double y(WidgetTester tester, String text) =>
       tester.getTopLeft(find.text(text)).dy;
 
+  testWidgets('右の安全域（iPhone Duo の時計の列）にボタンやカードがもぐらない', (tester) async {
+    tester.view.padding = const FakeViewPadding(
+      top: 0,
+      right: 84 * 3,
+      bottom: 34 * 3,
+    );
+    tester.view.viewPadding = tester.view.padding;
+    addTearDown(tester.view.resetPadding);
+    addTearDown(tester.view.resetViewPadding);
+    await open(tester, size: const Size(466, 678));
+    final limit = 466.0 - 84;
+    expect(
+      tester.getRect(find.bySemanticsLabel(ja.menuLabel).first).right,
+      lessThanOrEqualTo(limit),
+    );
+    expect(tester.getRect(find.text('お気に入り')).right, lessThanOrEqualTo(limit));
+  });
+
   testWidgets('ルートのカードは sortOrder の順', (tester) async {
     await open(
       tester,
