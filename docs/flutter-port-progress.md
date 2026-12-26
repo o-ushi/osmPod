@@ -998,3 +998,7 @@ iPhone と iPad の実機（Release 版、`flutter run` で入れた）で、ス
 - スクリーンショット: iPhone 6.9 インチ（Pro Max）は App Store で大きさが無効と言われたので、iPhone 18 Pro（6.3 インチ、1206×2622）で撮り直した。iPad の横向き（2752×2064）も足した（`SHOT_LANDSCAPE=true tool/store_screenshots.sh …`。テストが端末を横に回し、撮ったあとスクリプトが絵を横長に回す）。
 - 文字の点検を全部流し直した（iPhone 2つの大きさ・iPad 縦横・iPhone Duo × 日英越 × 文字の大きさ2つ）: `NARROW`・`STATUSBAR`・`COLLIDE`・`SHRUNK`・`ERROR`・`MISSING` は0件。「…」で切れるのは、わざと長くした名前と、前と同じ隠れた検索欄の案内の字だけ。
 - iPhone と iPad の実機に入れた（Release、`devicectl` で上書き。データは残る）。
+
+### 2026-12-26 実機で確認（利用者）
+
+設定の新しい並び・字の右端が切れる件・お気に入りを隠さない件・既定フォルダがまとまる件が、iPhone と iPad の実機で期待どおりだった。
