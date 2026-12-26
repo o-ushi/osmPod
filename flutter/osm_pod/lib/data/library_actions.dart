@@ -82,9 +82,11 @@ extension LibraryActions on LibraryStore {
   }
 
   /// 再生済みを隠す設定の反映（Swift `filteredForLibraryDisplay`）。
+  /// お気に入り（⭐️）の回は、再生済みでも隠さない（残しておきたいから⭐️を付けている。
+  /// Swift 版は隠していた。2026-12-26 利用者の指示）。
   static List<Episode> visible(List<Episode> episodes, AppSettings settings) =>
       settings.hidePlayedEpisodes
-      ? episodes.where((e) => !e.isPlayed).toList()
+      ? episodes.where((e) => !e.isPlayed || e.isFavorite).toList()
       : episodes;
 
   /// ルートから深さ優先に並べたフォルダ（Swift `[Folder].flattened`）。フォルダを選ぶ一覧に使う。

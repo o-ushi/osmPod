@@ -7,6 +7,7 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'data/library_database.dart';
+import 'data/folder_merge.dart';
 import 'data/library_store.dart';
 import 'l10n/app_language.dart';
 import 'playback/now_playing.dart';
@@ -130,6 +131,8 @@ Future<void> main() async {
     downloads = EpisodeDownloads(library);
     await downloads.prepare();
     await library.seedDefaultFoldersIfEmpty(languageSettings.strings);
+    // 前の読み込みや同期で増えた既定フォルダ（「Favorites」と「お気に入り」、「お気に入り (2)」など）を1つにまとめる。
+    await FolderMerge.mergeDuplicateDefaultFolders(library);
     switch (_dataAction) {
       case 'add_sample':
         DataCheckScreen.status = await DataCheckScreen.addSample(library);

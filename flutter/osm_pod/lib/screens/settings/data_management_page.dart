@@ -24,48 +24,7 @@ import '../../widgets/sf_symbol.dart';
 import '../../widgets/settings_parts.dart';
 import '../../widgets/sheet.dart';
 import '../../widgets/subpage.dart';
-import 'show_management_page.dart';
 
-/// データ管理のまとまり（Swift `DataManagementGroupView`）。iCloud 同期とデータ管理の入口。
-class DataManagementGroupPage extends StatelessWidget {
-  const DataManagementGroupPage({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final s = NotifierScope.of<LanguageSettings>(context).strings;
-    return SheetPage(
-      title: s.dataManagementGroup,
-      children: [
-        OsmSettingsSection(
-          footer: s.cloudSyncSectionFooter,
-          rows: [
-            OsmSettingsRow(
-              title: s.cloudSync,
-              symbol: 'arrow.triangle.2.circlepath.icloud',
-              symbolColor: const Color(0xFF32ADE6),
-              opensPage: true,
-              onTap: () => pushSheetPage(context, const CloudSyncPage()),
-            ),
-          ],
-        ),
-        OsmSettingsSection(
-          footer: s.dataManagementFooter,
-          rows: [
-            OsmSettingsRow(
-              title: s.dataManagement,
-              symbol: 'externaldrive',
-              symbolColor: const Color(0xFF8E8E93),
-              opensPage: true,
-              onTap: () => pushSheetPage(context, const DataManagementPage()),
-            ),
-          ],
-        ),
-      ],
-    );
-  }
-}
-
-/// iCloud 同期（Swift `CloudSyncSettingsView`）。切り替え（既定はオフ）、最終同期、今すぐ同期。
 class CloudSyncPage extends StatefulWidget {
   const CloudSyncPage({super.key});
 
@@ -185,8 +144,10 @@ class _CloudSyncPageState extends State<CloudSyncPage> {
   }
 }
 
-/// データ管理（Swift `DataManagementView`）。選んだフォルダ・番組の書き出し、JSON の取り込み、
+/// バックアップと削除（Swift `DataManagementView`）。JSON の取り込み、選んだフォルダ・番組の書き出し、
 /// 選んだフォルダの削除、購入時の状態へ戻す。
+/// Swift 版の「データ管理」→「データの管理」の2段をやめ、設定から直接開く。番組の管理は設定の
+/// 「データ」へ出し、「すべて選択」は各一覧のいちばん上に置いた（2026-12-26 利用者の指示）。
 class DataManagementPage extends StatefulWidget {
   const DataManagementPage({super.key});
 
@@ -365,29 +326,23 @@ class _DataManagementPageState extends State<DataManagementPage> {
     _shows.removeWhere((id) => store.show(id) == null);
     final hasSelection = _folders.isNotEmpty || _shows.isNotEmpty;
     final busy = _isImporting || _isResetting;
+    final allFoldersSelected =
+        store.folders.isNotEmpty &&
+        store.folders.every((f) => _folders.contains(f.id));
+    final allShowsSelected =
+        shows.isNotEmpty && shows.every((x) => _shows.contains(x.id));
+    final selectedTotal = _folders.length + _shows.length;
+    Widget? count(int n) => n == 0
+        ? null
+        : Text(
+            s.selectedCount(n),
+            style: AppText.body.copyWith(color: AppPalette.secondaryText),
+          );
     return SheetPage(
-      title: s.dataManagement,
+      title: s.backupAndDelete,
       children: [
         OsmSettingsSection(
-          footer: s.showManagementButtonFooter,
           rows: [
-            OsmSettingsRow(
-              title: s.showManagementButton,
-              symbol: 'rectangle.stack.badge.person.crop',
-              symbolColor: const Color(0xFFFF9500),
-              opensPage: true,
-              onTap: () => pushSheetPage(context, const ShowManagementPage()),
-            ),
-          ],
-        ),
-        OsmSettingsSection(
-          footer: s.dataManagementDeleteFooter,
-          rows: [
-            _ActionRow(
-              title: s.exportSelected,
-              symbol: 'square.and.arrow.up',
-              onTap: hasSelection && !busy ? _export : null,
-            ),
             _ActionRow(
               title: s.importJSON,
               symbol: 'square.and.arrow.down',
@@ -407,28 +362,6 @@ class _DataManagementPageState extends State<DataManagementPage> {
                   ),
                 ),
               ),
-            _ActionRow(
-              title: s.deleteFoldersBulk,
-              symbol: 'folder.badge.minus',
-              color: AppPalette.danger,
-              isDestructive: true,
-              onTap: _folders.isNotEmpty && !busy ? _deleteFolders : null,
-            ),
-            _ActionRow(
-              title: s.resetToPurchaseState,
-              symbol: 'arrow.counterclockwise',
-              color: AppPalette.danger,
-              isDestructive: true,
-              onTap: busy ? null : _reset,
-              trailing: _isResetting
-                  ? const CupertinoActivityIndicator()
-                  : null,
-            ),
-            SwitchRow(
-              title: s.resetAlsoDeletesCloudData,
-              value: _deleteCloudDataOnReset,
-              onChanged: (v) => setState(() => _deleteCloudDataOnReset = v),
-            ),
           ],
         ),
         if (_error != null || _notice != null)
@@ -446,38 +379,72 @@ class _DataManagementPageState extends State<DataManagementPage> {
               ),
             ),
           ),
+        // 選んだものへの操作は、選ぶ一覧のすぐ上に置く（何件選んでいるかも出す）。
         OsmSettingsSection(
+          footer: s.backupSelectionFooter,
           rows: [
             _ActionRow(
-              title: s.selectAll,
-              symbol: 'checkmark.circle',
-              onTap: store.folders.isEmpty && shows.isEmpty
-                  ? null
-                  : () => setState(() {
-                      _folders.addAll(store.folders.map((f) => f.id));
-                      _shows.addAll(shows.map((x) => x.id));
-                    }),
+              title: s.exportSelected,
+              symbol: 'square.and.arrow.up',
+              onTap: hasSelection && !busy ? _export : null,
+              trailing: count(selectedTotal),
             ),
             _ActionRow(
-              title: s.deselectAll,
-              symbol: 'circle',
-              color: const Color(0xFF8E8E93),
-              onTap: hasSelection
-                  ? () => setState(() {
-                      _folders.clear();
-                      _shows.clear();
-                    })
-                  : null,
+              title: s.deleteFoldersBulk,
+              symbol: 'folder.badge.minus',
+              color: AppPalette.danger,
+              isDestructive: true,
+              onTap: _folders.isNotEmpty && !busy ? _deleteFolders : null,
+              trailing: count(_folders.length),
             ),
           ],
         ),
+        // 「すべて」は、それぞれの一覧のいちばん上（どれに効くかが分かるように）。
         OsmSettingsSection(
           header: s.foldersSection,
-          rows: [for (final root in store.rootFolders) ..._folderRows(root, 0)],
+          rows: [
+            if (store.folders.isNotEmpty)
+              ChoiceRow(
+                key: const ValueKey('select-all-folders'),
+                title: s.allFolders,
+                leading: const SfSymbol(
+                  'checklist',
+                  size: 18,
+                  color: AppPalette.brandBlue,
+                ),
+                isSelected: allFoldersSelected,
+                onTap: () => setState(() {
+                  if (allFoldersSelected) {
+                    _folders.clear();
+                  } else {
+                    _folders.addAll(store.folders.map((f) => f.id));
+                  }
+                }),
+              ),
+            for (final root in store.rootFolders) ..._folderRows(root, 0),
+          ],
         ),
         OsmSettingsSection(
           header: s.showsSection,
           rows: [
+            if (shows.isNotEmpty)
+              ChoiceRow(
+                key: const ValueKey('select-all-shows'),
+                title: s.allShows,
+                leading: const SfSymbol(
+                  'checklist',
+                  size: 18,
+                  color: AppPalette.brandBlue,
+                ),
+                isSelected: allShowsSelected,
+                onTap: () => setState(() {
+                  if (allShowsSelected) {
+                    _shows.clear();
+                  } else {
+                    _shows.addAll(shows.map((x) => x.id));
+                  }
+                }),
+              ),
             for (final show in shows)
               _SelectRow(
                 key: ValueKey('select-show-${show.id}'),
@@ -492,6 +459,26 @@ class _DataManagementPageState extends State<DataManagementPage> {
                 isSelected: _shows.contains(show.id),
                 onTap: () => _toggleShow(show.id),
               ),
+          ],
+        ),
+        OsmSettingsSection(
+          footer: s.resetFooter,
+          rows: [
+            _ActionRow(
+              title: s.resetToPurchaseState,
+              symbol: 'arrow.counterclockwise',
+              color: AppPalette.danger,
+              isDestructive: true,
+              onTap: busy ? null : _reset,
+              trailing: _isResetting
+                  ? const CupertinoActivityIndicator()
+                  : null,
+            ),
+            SwitchRow(
+              title: s.resetAlsoDeletesCloudData,
+              value: _deleteCloudDataOnReset,
+              onChanged: (v) => setState(() => _deleteCloudDataOnReset = v),
+            ),
           ],
         ),
       ],

@@ -113,6 +113,10 @@ class LibraryStore extends ChangeNotifier {
       if (ids.contains(episodeId)) ?_folders[folderId],
   ];
 
+  /// そのフォルダを指しているピン（どの「お気に入り」に留められているか）。
+  List<FavoriteFolderPin> pinsToTarget(int targetId) =>
+      _pins.values.where((p) => p.targetId == targetId).toList();
+
   List<FavoriteFolderPin> pinsOfHost(int hostId) =>
       _pins.values.where((p) => p.hostId == hostId).toList()
         ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));

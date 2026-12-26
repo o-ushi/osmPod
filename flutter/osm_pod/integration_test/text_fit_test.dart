@@ -276,7 +276,6 @@ class _Audit {
       ('playback-options', const PlaybackOptionsPage()),
       ('shake', const ShakeRewindPage()),
       ('autoplay-excluded', const AutoPlayExcludedShowsPage()),
-      ('data-group', const DataManagementGroupPage()),
       ('cloud', const CloudSyncPage()),
       ('data', const DataManagementPage()),
       ('show-management', const ShowManagementPage()),
@@ -465,6 +464,21 @@ class _Audit {
         found |= _paragraph(object, screen);
         if (_visibleRect(object, screen) != null) {
           texts.add((object, _inkRect(object)));
+        }
+      }
+      // 折り返しの印を入れた文が、元の文より狭く測られていないか（狭いと最後の字の右が切れる）。
+      if (object is RenderBalancedText &&
+          object.hasSize &&
+          object.child is RenderParagraph) {
+        final plain = (object.child! as RenderParagraph).getMaxIntrinsicWidth(
+          double.infinity,
+        );
+        if (object.naturalWidth < plain - 0.5) {
+          found |= _record(
+            'NARROW',
+            (object.child! as RenderParagraph).text.toPlainText(),
+            'marked=${object.naturalWidth.toStringAsFixed(1)} plain=${plain.toStringAsFixed(1)}',
+          );
         }
       }
       // ボタン（TapArea と各種 Button）だけ。押せないもの（onTap が null）も場所は取るので数える。

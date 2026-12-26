@@ -355,6 +355,13 @@ void main() {
     expect(LibraryActions.visible(all, settings).length, 2);
     settings.hidePlayedEpisodes = true;
     expect(LibraryActions.visible(all, settings).map((e) => e.title), ['B']);
+    // お気に入りにした回は、再生済みでも残る。
+    a.isFavorite = true;
+    await store.saveEpisode(a);
+    expect(LibraryActions.visible(all, settings).map((e) => e.title), [
+      'A',
+      'B',
+    ]);
   });
 
   group('全番組の更新', () {

@@ -21,7 +21,7 @@ class PlaybackOptionsPage extends StatelessWidget {
     final settings = NotifierScope.of<AppSettings>(context);
     final s = NotifierScope.of<LanguageSettings>(context).strings;
     return SheetPage(
-      title: s.playbackOptions,
+      title: s.settingsPlayback,
       children: [
         OsmSettingsSection(
           footer: s.shakeRewindFooter,
@@ -42,7 +42,8 @@ class PlaybackOptionsPage extends StatelessWidget {
         OsmSettingsSection(
           header: s.playedEpisodesSection,
           footer:
-              '${s.skipPlayedEpisodesFooter}\n${s.hidePlayedEpisodesFooter}',
+              '${s.skipPlayedEpisodesFooter}\n${s.hidePlayedEpisodesFooter}'
+              '${s.hidePlayedKeepsFavorites}',
           rows: [
             SwitchRow(
               title: s.skipPlayedLabel,

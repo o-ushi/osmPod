@@ -4,6 +4,7 @@ import '../settings/app_settings.dart';
 import '../settings/language_settings.dart';
 import 'feed_parser.dart';
 import 'feed_url.dart';
+import 'folder_merge.dart';
 import 'library_export.dart';
 import 'library_sorting.dart';
 import 'library_store.dart';
@@ -208,8 +209,8 @@ abstract final class LibraryTransfer {
 
   // ================================================================ 取り込み
 
-  /// 取り込む。順番と規則は Swift 版 `importLibrary` と同じ:
-  /// フォルダの枝（同じ階層に同名があれば「名前 (2)」の別フォルダ）→ 所属なし番組 → 所属の割り当て
+  /// 取り込む。順番は Swift 版 `importLibrary` と同じ:
+  /// フォルダの枝 → 所属なし番組 → 所属の割り当て
   /// → エピソードの状態 → 設定。番組は feedURL、エピソードは audioURL で二重にしない。
   ///
   /// Swift 版との違い（ステップ6で決定）:
@@ -218,6 +219,9 @@ abstract final class LibraryTransfer {
   /// - ローカル番組（`local://` など）はフィードを取らず、識別子だけの番組を作る（エピソードは作らない）。
   ///   Swift 版は RSS として取ろうとして取り込み全体が止まる。
   /// - FREE の上限に当たったら、Swift 版と同じく、そこまでを残して [PlanLimitExceeded]。
+  /// - 同じ階層に同じフォルダ（[FolderMerge.find]）があれば、それへ足す。Swift 版は「名前 (2)」の
+  ///   別フォルダを作るので、読み込みを繰り返すとフォルダが増えた（2026-12-26 利用者の決定）。
+  ///   今ある並びとアイコンは変えない。
   static Future<LibraryImportResult> importLibrary({
     required LibraryExport payload,
     required LibraryStore store,
@@ -234,7 +238,7 @@ abstract final class LibraryTransfer {
     );
     await w.fetchMissingFeeds(payload, fetcher);
     for (final root in payload.rootFolders) {
-      await w.insertBranch(root, null);
+      await w.upsertBranch(root, null, adoptOrder: false);
     }
     final restored = await w.writeShowsAndStates(payload);
     if (payload.settings case final s?) {
@@ -244,8 +248,7 @@ abstract final class LibraryTransfer {
   }
 
   /// iCloud から受けた分を合わせる（Swift `syncImport`）。[importLibrary] との違いは2つだけ:
-  /// - 同じ階層に同じ名前のフォルダがあれば、それを使う（アイコンと順番は受けた側に合わせる）。
-  ///   「名前 (2)」を作らないので、同期のたびにフォルダが増えない。
+  /// - 同じフォルダがあれば、アイコンと順番は受けた側に合わせる。
   /// - 設定は当てない（端末ごとのもの。Swift と同じ）。
   /// 消すことはしない（Swift と同じく、足して合わせるだけ）。
   static Future<LibraryImportResult> syncImport({
@@ -264,7 +267,7 @@ abstract final class LibraryTransfer {
     );
     await w.fetchMissingFeeds(payload, fetcher);
     for (final root in payload.rootFolders) {
-      await w.upsertBranch(root, null);
+      await w.upsertBranch(root, null, adoptOrder: true);
     }
     return w.result(await w.writeShowsAndStates(payload));
   }
@@ -433,36 +436,23 @@ class _LibraryWriter {
       ? store.rootFolders
       : store.sortedChildren(parentId, settings);
 
-  String uniqueName(String name, int? parentId) {
-    final names = {for (final f in siblings(parentId)) f.name};
-    var candidate = name;
-    for (var n = 2; names.contains(candidate); n++) {
-      candidate = '$name ($n)';
-    }
-    return candidate;
-  }
-
-  /// 取り込み: 同名があれば「名前 (2)」の別フォルダを作る。
-  Future<void> insertBranch(ExportedFolderBranch b, int? parentId) async {
-    final folder = await store.createFolder(
-      name: uniqueName(b.name, parentId),
-      iconName: b.iconName,
-      parentId: parentId,
-      sortOrder: parentId == null ? null : store.children(parentId).length,
-      isPaid: isPaid,
+  /// 同じ階層の同じフォルダ（[FolderMerge.find]）があればそれを使い、無ければ作る。
+  /// 読み込みも同期も、同じフォルダを増やさない（既定フォルダは言語違いも同じとみなす）。
+  /// [adoptOrder] が true（同期）なら、アイコンと順番は受けた側に合わせる（Swift `upsertFolderBranch`）。
+  /// 読み込みでは、今ある並びとアイコンは変えず、新しく作るものは後ろへ足す。
+  Future<void> upsertBranch(
+    ExportedFolderBranch b,
+    int? parentId, {
+    required bool adoptOrder,
+  }) async {
+    var folder = FolderMerge.find(
+      siblings(parentId),
+      b.name,
+      atRoot: parentId == null,
     );
-    createdFolders++;
-    await _fillBranch(b, folder);
-    for (final child in b.children) {
-      await insertBranch(child, folder.id);
-    }
-  }
-
-  /// 同期: 同名があればそれを使う（Swift `upsertFolderBranch`）。
-  Future<void> upsertBranch(ExportedFolderBranch b, int? parentId) async {
-    var folder = siblings(parentId).where((f) => f.name == b.name).firstOrNull;
     if (folder != null) {
-      if (folder.sortOrder != b.sortOrder || folder.iconName != b.iconName) {
+      if (adoptOrder &&
+          (folder.sortOrder != b.sortOrder || folder.iconName != b.iconName)) {
         folder
           ..sortOrder = b.sortOrder
           ..iconName = b.iconName;
@@ -473,14 +463,18 @@ class _LibraryWriter {
         name: b.name,
         iconName: b.iconName,
         parentId: parentId,
-        sortOrder: b.sortOrder,
+        sortOrder: adoptOrder
+            ? b.sortOrder
+            : parentId == null
+            ? null
+            : store.children(parentId).length,
         isPaid: isPaid,
       );
       createdFolders++;
     }
     await _fillBranch(b, folder);
     for (final child in b.children) {
-      await upsertBranch(child, folder.id);
+      await upsertBranch(child, folder.id, adoptOrder: adoptOrder);
     }
   }
 
@@ -512,9 +506,11 @@ class _LibraryWriter {
     }
     Folder? parent;
     for (final name in path) {
-      final match = siblings(parent?.id)
-          .where((f) => f.name == name)
-          .firstOrNull;
+      final match = FolderMerge.find(
+        siblings(parent?.id),
+        name,
+        atRoot: parent == null,
+      );
       if (match != null) {
         parent = match;
       } else {

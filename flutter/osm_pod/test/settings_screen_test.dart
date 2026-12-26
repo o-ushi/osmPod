@@ -134,8 +134,7 @@ void main() {
     await tapIt(tester, find.text('dd/MM/yyyy'));
     await tapIt(tester, find.text(ja.hapticFeedback));
     await tapIt(tester, find.text(ja.soundFeedback));
-    await tapIt(tester, find.text(ja.settingsGroupPlayback));
-    await tapIt(tester, find.text(ja.playbackOptions));
+    await tapIt(tester, find.text(ja.settingsPlayback));
     await tapIt(tester, find.text(ja.shakeRewindDuration));
     await tapIt(tester, find.bySemanticsLabel(ja.increase));
     await tapIt(tester, find.bySemanticsLabel(ja.back));
@@ -158,8 +157,7 @@ void main() {
   testWidgets('シェイクの巻き戻しはオフにでき、オフのあいだは秒数を出さない', (tester) async {
     final h = await open(tester);
     await openMenuItem(tester, ja.settings);
-    await tapIt(tester, find.text(ja.settingsGroupPlayback));
-    await tapIt(tester, find.text(ja.playbackOptions));
+    await tapIt(tester, find.text(ja.settingsPlayback));
     await tapIt(tester, find.text(ja.shakeRewindDuration));
     // 既定はオン。再生直後は戻らないことも注記で伝える。
     expect(h.settings.shakeRewindEnabled, isTrue);
@@ -191,8 +189,7 @@ void main() {
       before: (p) => p.setDouble('shakeRewindSeconds', 10),
     );
     await openMenuItem(tester, ja.settings);
-    await tapIt(tester, find.text(ja.settingsGroupPlayback));
-    await tapIt(tester, find.text(ja.playbackOptions));
+    await tapIt(tester, find.text(ja.settingsPlayback));
     // 再生オプションでは今の秒数を見せ、押すと別画面で変える（Swift と同じ）。
     expect(find.text(ja.secondsLabel(10)), findsOneWidget);
     await tapIt(tester, find.text(ja.shakeRewindDuration));
@@ -238,8 +235,7 @@ void main() {
     expect(find.text(played.title), findsOneWidget);
 
     await openMenuItem(tester, ja.settings);
-    await tapIt(tester, find.text(ja.settingsGroupPlayback));
-    await tapIt(tester, find.text(ja.playbackOptions));
+    await tapIt(tester, find.text(ja.settingsPlayback));
     await tapIt(tester, find.text(ja.hidePlayedLabel));
     expect(h.settings.hidePlayedEpisodes, isTrue);
     await tapIt(tester, find.bySemanticsLabel(ja.back));
@@ -267,8 +263,7 @@ void main() {
 
     // 設定で自動再生をオンにし、A番組を除外すると、終わったら B番組へ進む。
     await openMenuItem(tester, ja.settings);
-    await tapIt(tester, find.text(ja.settingsGroupPlayback));
-    await tapIt(tester, find.text(ja.playbackOptions));
+    await tapIt(tester, find.text(ja.settingsPlayback));
     await tapIt(tester, find.text(ja.autoPlayNextEpisodeLabel));
     await tapIt(tester, find.text(ja.autoPlayExcludedShowsButton));
     await tapIt(tester, find.text(a.title).last);
@@ -353,9 +348,7 @@ void main() {
 
   Future<void> openDataManagement(WidgetTester tester) async {
     await openMenuItem(tester, ja.settings);
-    await tapIt(tester, find.text(ja.settingsGroupPlayback));
-    await tapIt(tester, find.text(ja.dataManagementGroup));
-    await tapIt(tester, find.text(ja.dataManagement));
+    await tapIt(tester, find.text(ja.backupAndDelete));
   }
 
   testWidgets('データ管理: 選んだ番組とフォルダを書き出し、共有へ渡す', (tester) async {
@@ -387,7 +380,8 @@ void main() {
     late Show show;
     final h = await open(tester, seed: (h) async => show = await addShow(h));
     await openDataManagement(tester);
-    await tapIt(tester, find.text(ja.selectAll));
+    await tapIt(tester, find.text(ja.allFolders));
+    await tapIt(tester, find.text(ja.allShows));
     await tapIt(tester, find.text(ja.exportSelected));
     final text = await tester.runAsync(
       () => File(h.sharedFiles.single).readAsString(),
@@ -396,12 +390,16 @@ void main() {
     await settle(tester);
     expect(h.library.shows, isEmpty);
 
-    // FREE だと、同じ名前の既定フォルダが「(2)」付きで増えて上限に当たる（ステップ6の既知の点）。
-    h.plan.setPlan(AppPlan.paid);
+    // 同じ名前のフォルダは今あるものへ足すので、FREE でもフォルダが増えて上限に当たることはない。
     h.feeds.add(show.feedURL, show.title);
     h.pickedJSON = text;
     // 取り込み中はくるくるが回り続けるので、実時間で進めながら終わりを待つ。
-    await tester.ensureVisible(find.text(ja.importJSON));
+    // 読み込みはページの先頭にあるので、上へ戻す。
+    await tester.scrollUntilVisible(
+      find.text(ja.importJSON),
+      -300,
+      scrollable: find.byType(Scrollable).last,
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.text(ja.importJSON));
     for (var i = 0; i < 30; i++) {
@@ -474,7 +472,7 @@ void main() {
     expect(h.resetFilesCalls, 1);
     expect(h.plan.plan, AppPlan.paid, reason: 'プランは残す（Swift と同じ）');
     // 画面は英語になっている。
-    expect(find.text(en.dataManagement), findsWidgets);
+    expect(find.text(en.backupAndDelete), findsWidgets);
   });
 
   testWidgets('番組管理: 同じ題の番組をまとめる・消す', (tester) async {
@@ -486,7 +484,7 @@ void main() {
         await addShow(h, title: '別', feed: 'https://y/1', episodes: 1);
       },
     );
-    await openDataManagement(tester);
+    await openMenuItem(tester, ja.settings);
     await tapIt(tester, find.text(ja.showManagementButton));
     expect(find.text(ja.showManagementDuplicateGroupsSection), findsOneWidget);
     await tapIt(tester, find.text(ja.showManagementMergeButton));

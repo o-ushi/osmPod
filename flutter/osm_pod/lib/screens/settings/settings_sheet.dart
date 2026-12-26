@@ -19,6 +19,7 @@ import '../../widgets/subpage.dart';
 import '../../widgets/tap_area.dart';
 import 'data_management_page.dart';
 import 'playback_options_page.dart';
+import 'show_management_page.dart';
 
 /// 設定（Swift `SettingsView`）。選ぶものはすべて ✓ の行・切り替え・横並びで、キーボードは出ない。
 class SettingsSheet {
@@ -188,27 +189,39 @@ class _SettingsHomeState extends State<_SettingsHome> {
                 if (settings.enableSoundFeedback) const _VolumeRow(),
               ],
             ),
-            DisclosureRow(
-              title: s.settingsGroupPlayback,
+            // 再生は、オプションのページへ直接進む。
+            OsmSettingsRow(
+              title: s.settingsPlayback,
               symbol: 'play.circle',
-              color: AppPalette.brandBlue,
-              children: [
-                OsmSettingsRow(
-                  title: s.playbackOptions,
-                  symbol: 'play.circle',
-                  opensPage: true,
-                  onTap: () =>
-                      pushSheetPage(context, const PlaybackOptionsPage()),
-                ),
-                OsmSettingsRow(
-                  title: s.dataManagementGroup,
-                  symbol: 'externaldrive',
-                  symbolColor: const Color(0xFF8E8E93),
-                  opensPage: true,
-                  onTap: () =>
-                      pushSheetPage(context, const DataManagementGroupPage()),
-                ),
-              ],
+              opensPage: true,
+              onTap: () => pushSheetPage(context, const PlaybackOptionsPage()),
+            ),
+          ],
+        ),
+        OsmSettingsSection(
+          header: s.settingsDataSection,
+          footer: s.backupAndDeleteFooter,
+          rows: [
+            OsmSettingsRow(
+              title: s.cloudSync,
+              symbol: 'arrow.triangle.2.circlepath.icloud',
+              symbolColor: const Color(0xFF32ADE6),
+              opensPage: true,
+              onTap: () => pushSheetPage(context, const CloudSyncPage()),
+            ),
+            OsmSettingsRow(
+              title: s.showManagementButton,
+              symbol: 'rectangle.stack.badge.person.crop',
+              symbolColor: const Color(0xFFFF9500),
+              opensPage: true,
+              onTap: () => pushSheetPage(context, const ShowManagementPage()),
+            ),
+            OsmSettingsRow(
+              title: s.backupAndDelete,
+              symbol: 'externaldrive',
+              symbolColor: const Color(0xFF8E8E93),
+              opensPage: true,
+              onTap: () => pushSheetPage(context, const DataManagementPage()),
             ),
           ],
         ),

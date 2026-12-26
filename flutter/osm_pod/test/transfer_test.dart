@@ -142,30 +142,27 @@ void main() {
       isPaid: true,
     );
 
-    // 同名のルートは Swift と同じく別フォルダ（名前 (2)）になる。
+    // 同名のルートは、今あるフォルダへ足す（「名前 (2)」を作らない。並びとアイコンは今のまま）。
     expect(store.rootFolders.map((f) => f.name), [
       'お気に入り',
       'あとで聴く',
       '学習用',
-      'お気に入り (2)',
-      'あとで聴く (2)',
       '勉強',
     ]);
-    final fav2 = store.rootFolders[3];
-    expect(fav2.iconName, 'star');
-    expect(fav2.isFavoriteRoot, isFalse);
-    expect(store.showsIn(fav2.id).map((s) => s.feedURL), [
+    final fav = store.rootFolders[0];
+    expect(fav.isFavoriteRoot, isTrue);
+    expect(store.showsIn(fav.id).map((s) => s.feedURL), [
       'http://127.0.0.1:8765/feed-a.xml',
       'local://imported-files',
     ]);
     expect(
-      store.episodesIn(fav2.id).single.audioURL,
+      store.episodesIn(fav.id).single.audioURL,
       'http://127.0.0.1:8765/b2.mp3',
     );
-    final english = store.children(fav2.id).single;
+    final english = store.children(fav.id).single;
     expect(english.name, '英語');
     expect(store.showsIn(english.id).single.title, 'Show B');
-    final math = store.children(store.rootFolders[5].id).single;
+    final math = store.children(store.rootFolders[3].id).single;
     expect(math.name, '数学');
     expect(store.showsIn(math.id).single.title, '番組A');
 
@@ -237,7 +234,8 @@ void main() {
       (true, false),
     );
 
-    // 2回目: 番組とエピソードは増えない（フォルダは Swift と同じく (3) が増える）。
+    // 2回目: 番組もエピソードもフォルダも増えない（Swift 版は「(3)」が増えた）。
+    final folderCount = store.folderCount;
     await LibraryTransfer.importLibrary(
       payload: payload,
       store: store,
@@ -248,7 +246,13 @@ void main() {
     );
     expect(store.showCount, 4);
     expect(store.episodes.length, 4);
-    expect(store.rootFolders.map((f) => f.name), contains('お気に入り (3)'));
+    expect(store.folderCount, folderCount);
+    expect(store.rootFolders.map((f) => f.name), [
+      'お気に入り',
+      'あとで聴く',
+      '学習用',
+      '勉強',
+    ]);
   });
 
   test('フィードを1件でも取れなければ、何も書かない', () async {
@@ -294,7 +298,8 @@ void main() {
       ),
       throwsA(isA<PlanLimitExceeded>()),
     );
-    expect(store.folderCount, 5);
+    // 上限に当たったところまでを残す。
+    expect(store.folderCount, 4);
   });
 
   test('Flutter の書き出しは、取り込み直すと同じ構成になる（Swift 検証用の見本も書く）', () async {

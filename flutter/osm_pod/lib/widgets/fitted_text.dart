@@ -29,7 +29,7 @@ class BalancedText extends StatelessWidget {
   Widget build(BuildContext context) {
     final style = DefaultTextStyle.of(context).style.merge(this.style);
     return BalancedTextLayout(
-      text: TextSpan(text: markLineBreaks(text), style: style),
+      text: lineBreakSpan(text, style),
       textScaler: MediaQuery.textScalerOf(context),
       textDirection: Directionality.of(context),
       textAlign: textAlign,
@@ -333,6 +333,31 @@ String markLineBreaks(String text) {
     out.write(text[i]);
   }
   return out.toString();
+}
+
+/// [markLineBreaks] で印を入れた文を、印にだけ字間をかけない [TextSpan] にする。
+/// 幅ゼロの印にも字間（AppText は負の値）がかかると、行の幅が字の数だけ実際より狭く測られ、
+/// 行の最後の字の右側が切れる（「再生スキップ」の「プ」の丸が欠けて「フ」に見える）。
+TextSpan lineBreakSpan(String text, TextStyle style) {
+  const markStyle = TextStyle(letterSpacing: 0);
+  final children = <InlineSpan>[];
+  final run = StringBuffer();
+  void flush() {
+    if (run.isEmpty) return;
+    children.add(TextSpan(text: run.toString()));
+    run.clear();
+  }
+
+  for (final unit in markLineBreaks(text).split('')) {
+    if (unit == '\u200B' || unit == '\u2060') {
+      flush();
+      children.add(TextSpan(text: unit, style: markStyle));
+    } else {
+      run.write(unit);
+    }
+  }
+  flush();
+  return TextSpan(style: style, children: children);
 }
 
 /// 入力欄の案内文を、[maxWidth] に1行で入るものにする。

@@ -31,6 +31,37 @@ class AppStrings extends _StringsBase with _GeneratedStrings {
   String get shakeRewindToggle =>
       _t('端末を振って巻き戻す', 'Shake to Rewind', 'Lắc để tua lại');
   String get shakeRewindOff => _t('オフ', 'Off', 'Tắt');
+  // 設定の並び（2026-12-26 利用者の指示。「再生とデータ」→「データ管理」→「データの管理」が深いので、
+  // 「再生」と「データ」に分け、間のページをなくした）。
+  String get settingsPlayback => _t('再生', 'Playback', 'Phát');
+  String get settingsDataSection => _t('データ', 'Data', 'Dữ liệu');
+  String get backupAndDelete =>
+      _t('バックアップと削除', 'Backup and Delete', 'Sao lưu và xóa');
+  String get backupAndDeleteFooter => _t(
+    'JSON の書き出し・読み込み、フォルダの一括削除、購入状態に戻すができます。',
+    'Export and import JSON, delete folders in bulk, or reset to factory.',
+    'Xuất và nhập JSON, xóa thư mục hàng loạt hoặc đặt lại về ban đầu.',
+  );
+  String get allFolders => _t('すべてのフォルダ', 'All Folders', 'Tất cả thư mục');
+  String get allShows => _t('すべての番組', 'All Shows', 'Tất cả chương trình');
+  String selectedCount(int n) => _t('$n件', '$n selected', 'Đã chọn $n');
+  String get backupSelectionFooter => _t(
+    '下の一覧で選んだフォルダと番組が対象です。フォルダを消すと、中のフォルダも消えます（番組とエピソードは残ります）。',
+    'Applies to the folders and shows you select below. Deleting a folder also deletes the folders inside it (shows and episodes are kept).',
+    'Áp dụng cho thư mục và chương trình bạn chọn bên dưới. Xóa thư mục cũng xóa các thư mục bên trong (chương trình và tập vẫn được giữ).',
+  );
+  String get resetFooter => _t(
+    '購入状態に戻すと、端末のデータを消去します。iCloud の同期データも消すかは、上のスイッチで選べます。',
+    'Reset to Factory erases the data on this device. Use the switch above to also delete iCloud sync data.',
+    'Đặt lại về ban đầu sẽ xóa dữ liệu trên thiết bị. Dùng công tắc ở trên để xóa cả dữ liệu đồng bộ iCloud.',
+  );
+
+  /// 「非表示」の注記の続き（同じ行に続けるので、英語とベトナム語は前に空白）。
+  String get hidePlayedKeepsFavorites => _t(
+    'お気に入りにしたエピソードは、再生済みでも隠しません。',
+    ' Favorited episodes stay visible even after you play them.',
+    ' Các tập yêu thích vẫn hiển thị kể cả khi đã nghe.',
+  );
 
   /// 再生を始めた直後は振っても戻さない、という注記。
   String get shakeRewindGraceNote => _t(

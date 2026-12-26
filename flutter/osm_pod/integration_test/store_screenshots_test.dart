@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -27,6 +28,21 @@ void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   testWidgets('store screenshots', (tester) async {
+    // 横向き（iPad の2ペイン）は `--dart-define=SHOT_LANDSCAPE=true`。端末を横に回してから始める。
+    if (const bool.fromEnvironment('SHOT_LANDSCAPE')) {
+      await SystemChrome.setPreferredOrientations([
+        DeviceOrientation.landscapeLeft,
+      ]);
+      addTearDown(() => SystemChrome.setPreferredOrientations([]));
+      for (var i = 0; i < 50; i++) {
+        final size = tester.view.physicalSize;
+        if (size.width > size.height) break;
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 100)),
+        );
+        await tester.pump();
+      }
+    }
     final view = tester.view.physicalSize / tester.view.devicePixelRatio;
     DeviceInfo.isPad = view.shortestSide >= 600;
     addTearDown(() => DeviceInfo.isPad = false);

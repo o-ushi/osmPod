@@ -2,7 +2,7 @@
 # App Store 用のスクリーンショットを撮る。
 #   tool/store_screenshots.sh <シミュレータの UDID> <出力フォルダ>
 # integration_test/store_screenshots_test.dart が場面ごとに出す `SHOT|<名前>` を見て、
-# そのときの画面を `xcrun simctl io` で撮る。画面が2つある端末は SHOT_DISPLAYS で画面を選ぶ。時計は 9:41、電池は満タンに見せる。
+# そのときの画面を `xcrun simctl io` で撮る。iPad の横向きは SHOT_LANDSCAPE=true。画面が2つある端末は SHOT_DISPLAYS で画面を選ぶ。時計は 9:41、電池は満タンに見せる。
 set -u
 udid="$1"
 out="$2"
@@ -22,7 +22,8 @@ sed -i '' 's/OSM_DISPLAY_NAME = "osmPod Dev";/OSM_DISPLAY_NAME = osmPod;/' "$pro
 
 log="$out/run.log"
 : > "$log"
-flutter test integration_test/store_screenshots_test.dart -d "$udid" > "$log" 2>&1 &
+flutter test integration_test/store_screenshots_test.dart -d "$udid" \
+  --dart-define=SHOT_LANDSCAPE="${SHOT_LANDSCAPE:-false}" > "$log" 2>&1 &
 test_pid=$!
 
 # テストが終わるまで、新しく出た合図を撮る（テストが落ちても抜ける）。
@@ -50,5 +51,13 @@ while :; do
 done
 wait "$test_pid"
 status=$?
+# 横向きでも simctl は縦の向きのまま撮るので、横長に回す（画面の上が左に来ている）。
+if [ "${SHOT_LANDSCAPE:-false}" = true ]; then
+  for f in "$out"/*.png; do
+    w=$(sips -g pixelWidth "$f" | awk '/pixelWidth/{print $2}')
+    h=$(sips -g pixelHeight "$f" | awk '/pixelHeight/{print $2}')
+    [ "$w" -lt "$h" ] && sips -r 90 "$f" >/dev/null
+  done
+fi
 tail -2 "$log"
 exit $status

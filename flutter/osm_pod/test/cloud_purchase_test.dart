@@ -73,8 +73,6 @@ void main() {
 
   Future<void> openCloudPage(WidgetTester tester) async {
     await openMenuItem(tester, ja.settings);
-    await tapIt(tester, find.text(ja.settingsGroupPlayback));
-    await tapIt(tester, find.text(ja.dataManagementGroup));
     await tapIt(tester, find.text(ja.cloudSync));
   }
 
@@ -291,9 +289,7 @@ void main() {
     await tester.pumpWidget(h.app());
     await tester.pumpAndSettle();
     await openMenuItem(tester, ja.settings);
-    await tapIt(tester, find.text(ja.settingsGroupPlayback));
-    await tapIt(tester, find.text(ja.dataManagementGroup));
-    await tapIt(tester, find.text(ja.dataManagement));
+    await tapIt(tester, find.text(ja.backupAndDelete));
     await tapIt(tester, find.text(ja.resetAlsoDeletesCloudData));
     await tapIt(tester, find.text(ja.resetToPurchaseState));
     await tester.tap(find.text(ja.resetToPurchaseState).last);
