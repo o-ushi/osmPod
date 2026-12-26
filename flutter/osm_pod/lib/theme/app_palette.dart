@@ -64,9 +64,12 @@ abstract final class AppPalette {
   /// 「…」メニューとシートの後ろの暗幕。
   static const scrim = Color(0x591B3A4B);
 
+  /// ライブラリ上部の帯の右下の色（濃い青）。
+  static const heroEnd = Color(0xFF2B3F73);
+
   /// ライブラリ上部とスタートアップの帯。ブランド青から、少し紫寄りの濃い青へ。
   static const hero = LinearGradient(
-    colors: [Color(0xFF4A6BB0), brandBlue, Color(0xFF2B3F73)],
+    colors: [Color(0xFF4A6BB0), brandBlue, heroEnd],
     stops: [0, 0.45, 1],
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,

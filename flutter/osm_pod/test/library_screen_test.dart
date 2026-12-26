@@ -10,6 +10,7 @@ import 'package:osm_pod/screens/library/episode_row.dart';
 import 'package:osm_pod/screens/library_screen.dart';
 import 'package:osm_pod/screens/player_screen.dart';
 import 'package:osm_pod/widgets/sheet.dart';
+import 'package:osm_pod/widgets/status_bar.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/app_harness.dart';
@@ -111,6 +112,17 @@ void main() {
       lessThanOrEqualTo(limit),
     );
     expect(tester.getRect(find.text('お気に入り')).right, lessThanOrEqualTo(limit));
+    // 右の列には時計が出る。ライブラリの字は白なので、列の地は黒。
+    await tester.pump();
+    final frame = tester.widget<ColoredBox>(
+      find
+          .descendant(
+            of: find.byType(AppSafeAreaFrame),
+            matching: find.byType(ColoredBox),
+          )
+          .first,
+    );
+    expect(frame.color, const Color(0xFF000000));
   });
 
   testWidgets('ルートのカードは sortOrder の順', (tester) async {

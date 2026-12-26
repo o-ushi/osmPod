@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
@@ -482,6 +483,7 @@ class _Audit {
       visit(renderView);
     }
     found |= _collisions(texts, taps);
+    found |= await _statusBar();
     if (found || _pendingShot || const bool.fromEnvironment('FIT_ALL_SHOTS')) {
       await _shot();
     }
@@ -753,6 +755,78 @@ class _Audit {
                 '${describe(paragraph)}',
           );
         }
+      }
+    }
+    return found;
+  }
+
+  /// ステータスバーの字の色（アプリが選んだ白か黒）が、その下に描かれている地の色に溶けていないか。
+  /// 時計と電池の場所の地を絵から測り、字との明るさの比（WCAG）が 3 未満なら拾う。
+  /// 上に帯が無く右に列がある端末（iPhone Duo）は、右の列の上を見る。
+  Future<bool> _statusBar() async {
+    final style = SystemChrome.latestStyle;
+    final binding = tester.binding;
+    final dpr = tester.view.devicePixelRatio;
+    final view = tester.view.physicalSize / dpr;
+    final top = binding.platformDispatcher.views.first.padding.top / dpr;
+    final right = binding.platformDispatcher.views.first.padding.right / dpr;
+    if (style == null) return false;
+    final areas = top > 0
+        ? [
+            Rect.fromLTWH(20, 0, 90, top),
+            Rect.fromLTWH(view.width - 110, 0, 90, top),
+          ]
+        : right > 0
+        ? [Rect.fromLTWH(view.width - right, 0, right, 70)]
+        : <Rect>[];
+    if (areas.isEmpty) return false;
+    final layer = binding.renderViews.first.debugLayer! as OffsetLayer;
+    final data = await tester.runAsync(() async {
+      final image = await layer.toImage(
+        Offset.zero & tester.view.physicalSize,
+        pixelRatio: 1 / dpr,
+      );
+      final bytes = await image.toByteData();
+      final w = image.width;
+      image.dispose();
+      return (bytes!, w);
+    });
+    final (bytes, width) = data!;
+    double channel(int v) {
+      final c = v / 255;
+      return c <= 0.03928
+          ? c / 12.92
+          : math.pow((c + 0.055) / 1.055, 2.4) * 1.0;
+    }
+
+    // iOS は statusBarBrightness が暗い（＝地が暗い）と字が白になる。
+    final lightText = style.statusBarBrightness == Brightness.dark;
+    var found = false;
+    for (final area in areas) {
+      var sum = 0.0;
+      var n = 0;
+      for (var y = area.top.floor(); y < area.bottom.floor(); y++) {
+        for (var x = area.left.floor(); x < area.right.floor(); x++) {
+          if (x < 0 || x >= width) continue;
+          final i = (y * width + x) * 4;
+          if (i + 3 >= bytes.lengthInBytes) continue;
+          final l =
+              0.2126 * channel(bytes.getUint8(i)) +
+              0.7152 * channel(bytes.getUint8(i + 1)) +
+              0.0722 * channel(bytes.getUint8(i + 2));
+          sum += l;
+          n++;
+        }
+      }
+      if (n == 0) continue;
+      final bg = sum / n;
+      final contrast = lightText ? 1.05 / (bg + 0.05) : (bg + 0.05) / 0.05;
+      if (contrast < 3) {
+        found |= _record(
+          'STATUSBAR',
+          lightText ? 'white' : 'black',
+          'contrast=${contrast.toStringAsFixed(2)} background=${bg.toStringAsFixed(2)} area=${_fmt(area)}',
+        );
       }
     }
     return found;

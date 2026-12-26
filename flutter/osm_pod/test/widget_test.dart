@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:osm_pod/theme/app_palette.dart';
 import 'package:osm_pod/data/library_store.dart';
 import 'package:osm_pod/screens/player_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -173,6 +174,24 @@ void main() {
       expect(find.byType(PlayerPane), findsOneWidget);
       expect(tester.getSize(find.byType(PlayerPane)).width, 420);
       expect(tester.getTopLeft(find.byType(PlayerPane)).dx, greaterThan(900));
+    });
+
+    testWidgets('iPad 横: 右ペインの上（ステータスバーの下）は帯と同じ濃い青', (tester) async {
+      setSize(tester, const Size(1366, 1024));
+      tester.view.padding = const FakeViewPadding(top: 24 * 3);
+      addTearDown(tester.view.resetPadding);
+      final h = await boot(tester, before: noGuides, restoreEpisode: true);
+      await tester.pumpWidget(h.app());
+      await tester.pump();
+      final pane = tester.getRect(find.byType(PlayerPane));
+      expect(pane.top, 24, reason: '再生ペインはステータスバーの下から');
+      final strip = find.byWidgetPredicate(
+        (w) => w is Container && w.color == AppPalette.heroEnd,
+      );
+      expect(
+        tester.getRect(strip),
+        Rect.fromLTRB(pane.left, 0, pane.right, 24),
+      );
     });
 
     testWidgets('iPad 横（狭い）: 右は画面幅の 40%', (tester) async {

@@ -80,7 +80,24 @@ class AppLayout extends StatelessWidget {
           Container(width: 1, color: AppPalette.line),
           SizedBox(
             width: playerPaneWidth(size.width),
-            child: const PlayerPane(isEmbedded: true),
+            // ステータスバーの字の色は横一列で1つ（左のライブラリに合わせて白）。右ペインの上も
+            // 帯と同じ濃い青にして、右上の電池が明るい地に溶けないようにする。
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Container(
+                  height: MediaQuery.paddingOf(context).top,
+                  color: AppPalette.heroEnd,
+                ),
+                Expanded(
+                  child: MediaQuery.removePadding(
+                    context: context,
+                    removeTop: true,
+                    child: const PlayerPane(isEmbedded: true),
+                  ),
+                ),
+              ],
+            ),
           ),
         ],
       );
