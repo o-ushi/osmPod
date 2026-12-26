@@ -1002,3 +1002,8 @@ iPhone と iPad の実機（Release 版、`flutter run` で入れた）で、ス
 ### 2026-12-26 実機で確認（利用者）
 
 設定の新しい並び・字の右端が切れる件・お気に入りを隠さない件・既定フォルダがまとまる件が、iPhone と iPad の実機で期待どおりだった。
+
+## 2026-12-26 申請用のビルド 2.0.0 (2)
+
+- `pubspec.yaml` を `2.0.0+2` にし、`flutter build ipa --flavor prod` で作った（2.0.0 (1) はアップロード済みのため番号を上げた）。IPA の中を確かめた: Bundle ID `com.osamushikubo.osmPod`、表示名 osmPod、2.0.0 (2)、共有拡張も 2.0.0 (2)、`ITSAppUsesNonExemptEncryption` は false、`get-task-allow` は false、iCloud キー値は本番の識別子。
+- アップロードは利用者が Xcode の Organizer から行う。
